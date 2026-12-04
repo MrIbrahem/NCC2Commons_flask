@@ -20,22 +20,20 @@ class SamplesWorker(BaseObjectsJobWorker):
     Worker for copying SVG translations from a main file to its versions.
     """
 
+    JOB_TYPE: str = "job_sample"
+
     def __init__(self, data: JobsRunner) -> None:
         super().__init__(data)
-        args = data.args or {}
 
-        self.result: ExtractFilesTranslationsObject = ExtractFilesTranslationsObject(
-            job_id=self.job_id,  # pyright: ignore[reportCallIssue]
-            args=args,
+    def create_result(self):
+        return ExtractFilesTranslationsObject(
+            job_id=self.job_id,
+            args=self.args,
         )
 
     # ------------------
     # Public API
     # ------------------
-
-    def get_job_type(self) -> str:
-        """Return the job type identifier."""
-        return "job_sample"
 
     def process(self) -> ExtractFilesTranslationsObject:
         """Execute the full pipeline."""
