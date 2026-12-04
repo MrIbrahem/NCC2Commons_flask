@@ -123,13 +123,6 @@ class ErrorHandler:
             picked,
             e,
         )
-        # Also persist to the database (detailed row + daily counter); the service never raises
-        ErrorLogService().log_request(
-            status_code=getattr(e, "code", None) or 500,
-            error=e,
-            query=cls.safe_query(),
-            ip=cls.client_ip(),
-        )
 
     @staticmethod
     def wants_json() -> bool:

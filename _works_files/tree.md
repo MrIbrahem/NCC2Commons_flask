@@ -337,9 +337,7 @@ src/
 │   │   │
 │   │   ├── _list_table.html
 │   │   ├── base_details.html
-│   │   ├── base_details_public.html
 │   │   ├── base_list.html
-│   │   └── base_list_public.html
 │   │
 │   ├── _macros/temp.html
 │   ├── _navbar.html

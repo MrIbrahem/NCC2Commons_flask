@@ -6,13 +6,15 @@ from .ncc_to_c import SamplesWorker
 jobs_data_for_all_pages: dict[str, JobData] = {
     "ncc_to_c": JobData(
         job_type="ncc_to_c",
-        job_name="Extract Files Translations",
-        job_details_template="jobs_templates/public/ncc_to_c/details.html",
+        job_name="Import NC Commons Files",
+        job_details_template="jobs_templates/public/ncc_to_c.html",
         job_list_template="jobs_templates/public/ncc_to_c/list.html",
         job_class=SamplesWorker,
         job_args=[],
         start_confirm_message="",
-        description="",
+        description="""
+            imports files from <a href="https://nccommons.org"> NC Commons </a> into
+            <a href="https://commons.wikimedia.org">Wikimedia Commons</a>.""",
     ),
 }
 
