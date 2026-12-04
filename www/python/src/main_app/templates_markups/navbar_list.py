@@ -2,28 +2,14 @@
 
 from __future__ import annotations
 
-from .navbar.mapping import NavDropdown, NavLink
+from .navbar.mapping import NavLink
 
 main_nav_list = [
-    NavDropdown(
-        disabled=True,
-        text="Beta",
-        icon="bi-filetype-svg",
-        dropdown_id="navbarDarkDropdownMenuLink",
-        items=[
-            NavLink(
-                text="Explorer",
-                icon="bi-translate",
-                url_endpoint="explorer.main",
-                path="/Explorer",
-            ),
-            NavLink(
-                text="Translate",
-                icon="bi-translate",
-                url_endpoint="translate.dashboard",
-                path="/translate",
-            ),
-        ],
+    NavLink(
+        text="Main Tasks",
+        icon="bi-translate",
+        # url_endpoint="explorer.main",
+        path="/jobs/ncc_to_c",
     ),
     NavLink(
         text="Admins",

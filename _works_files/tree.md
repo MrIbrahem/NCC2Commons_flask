@@ -167,7 +167,7 @@ src/
 │   │   │
 │   │   ├── public_jobs_workers/
 │   │   │   │
-│   │   │   ├── job_sample/
+│   │   │   ├── ncc_to_c/
 │   │   │   │   ├── __init__.py
 │   │   │   │   ├── objects.py
 │   │   │   │   └── worker.py
@@ -276,7 +276,7 @@ src/
 ├── templates/
 │   │
 │   ├── _macros/
-│   │   ├── _jobs_macros.html
+│   │   ├── _jobs_macros/temp.html
 │   │   ├── compare_forms.html
 │   │   └── forms.html
 │   │
@@ -331,7 +331,7 @@ src/
 │   │   │
 │   │   ├── public/
 │   │   │   │
-│   │   │   └── job_sample/
+│   │   │   └── ncc_to_c/
 │   │   │       ├── details.html
 │   │   │       └── list.html
 │   │   │
@@ -341,7 +341,7 @@ src/
 │   │   ├── base_list.html
 │   │   └── base_list_public.html
 │   │
-│   ├── _macros.html
+│   ├── _macros/temp.html
 │   ├── _navbar.html
 │   ├── base.html
 │   ├── error.html

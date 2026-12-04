@@ -1,14 +1,14 @@
 from __future__ import annotations
 
 from ...jobs.objects import JobData
-from .job_sample import SamplesWorker
+from .ncc_to_c import SamplesWorker
 
 jobs_data_for_all_pages: dict[str, JobData] = {
-    "job_sample": JobData(
-        job_type="job_sample",
+    "ncc_to_c": JobData(
+        job_type="ncc_to_c",
         job_name="Extract Files Translations",
-        job_details_template="jobs_templates/public/job_sample/details.html",
-        job_list_template="jobs_templates/public/job_sample/list.html",
+        job_details_template="jobs_templates/public/ncc_to_c/details.html",
+        job_list_template="jobs_templates/public/ncc_to_c/list.html",
         job_class=SamplesWorker,
         job_args=[],
         start_confirm_message="",

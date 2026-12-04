@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %} {{ tool_title }} {% endblock %}
+
+{% block content_fluid %}
+
+<div class="container py-2">
+    <div class="p-2 mb-4 rounded-3 text-center border border-3">
+        <h1 class="display-5 fw-bold mb-3">{{ tool_title }}</h1>
+        <p class="col-md-8 mx-auto fs-4">
+            Application that imports files from <a href="https://nccommons.org">
+                NC Commons </a>
+            into <a href="https://commons.wikimedia.org">Wikimedia
+                Commons</a>.
+        </p>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form action='up2.php' method='POST'>
+
+                <div class='row'>
+                    <div class='col-md-10'>
+                        <div class='input-group mb-3'>
+                            <div class='input-group-prepend'>
+                                <span class='input-group-text'>Title</span>
+                            </div>
+                            <input class='form-control' type='text' id='title' name='title' value="" />
+                        </div>
+                    </div>
+                    <div class='col-md-2'>
+                        <input class='btn btn-outline-primary' size='10' name='start' value='get files'
+                            onclick="javascript:get_files();" />
+                        <span id="load_files" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"
+                            style="display:none;"></span>
+                    </div>
+                </div>
+                <div class='row'>
+                    <div class='col-md-12'>
+                        <div class='input-group mb-3'>
+                            <div class='input-group-prepend'>
+                                <span class='input-group-text' id="filescount">Files</span>
+                            </div>
+                            <textarea class='form-control' type='text' id='files' name='files' rows='10'
+                                required></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class='input-group'>
+                    <input class='btn btn-outline-primary' type='submit' name='start' value='start' disabled />
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

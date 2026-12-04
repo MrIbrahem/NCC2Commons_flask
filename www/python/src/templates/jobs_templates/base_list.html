@@ -1,0 +1,26 @@
+{% extends details_layout | default("base.html") %}
+{% block title %} {{ template_data.job_name }} · {{ tool_title }}{% endblock %}
+
+{% block admin_contents %}{{ self.details_body() }}{% endblock %}
+{% block content_not_fluid %}{{ self.details_body() }}{% endblock %}
+
+{% block details_body %}
+{% set _list_info %}
+{% block list_info %}
+<div class="alert alert-info mb-3">
+    <i class="bi bi-info-circle"></i>
+    {{ template_data.description | safe }}
+</div>
+{% endblock %}
+{% endset %}
+
+{% set _header_actions %}
+{% block header_actions %}{% endblock %}
+{% endset %}
+
+{% set _table_extra_actions %}
+{% block table_extra_actions %}{% endblock %}
+{% endset %}
+
+{% include "jobs_templates/_list_table.html" %}
+{% endblock %}
