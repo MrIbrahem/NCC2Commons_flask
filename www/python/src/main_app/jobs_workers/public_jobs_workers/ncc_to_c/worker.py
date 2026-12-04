@@ -5,6 +5,7 @@ Worker module for job_sample.
 from __future__ import annotations
 
 import logging
+import time
 
 from ....jobs.base_worker import BaseObjectsJobWorker
 from ....jobs.objects import JobsRunner
@@ -39,7 +40,7 @@ class SamplesWorker(BaseObjectsJobWorker):
         """Execute the full pipeline."""
         # ----------------------------------------------
         # Stage x: do something
-
+        time.sleep(10)
         return self.result
 
 
