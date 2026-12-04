@@ -7,7 +7,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from ....jobs.shared_objects import Summary, WorkerMapping
+from ....jobs.shared_objects import Summary, SharedworkerObject
 
 
 @dataclass
@@ -79,7 +79,7 @@ class FilesProcessedItem:
 
 
 @dataclass
-class ExtractFilesTranslationsObject(WorkerMapping):
+class ExtractFilesTranslationsObject(SharedworkerObject):
     summary: Summary = field(default_factory=Summary)
     title: str | None = None
 

@@ -16,12 +16,12 @@ from .objects import (
 logger = logging.getLogger(__name__)
 
 
-class SamplesWorker(BaseObjectsJobWorker):
+class SamplesWorker(BaseObjectsJobWorker[ExtractFilesTranslationsObject]):
     """
     Worker for copying SVG translations from a main file to its versions.
     """
 
-    JOB_TYPE: str = "job_sample"
+    JOB_TYPE: str = "ncc_to_c"
 
     def __init__(self, data: JobsRunner) -> None:
         super().__init__(data)
