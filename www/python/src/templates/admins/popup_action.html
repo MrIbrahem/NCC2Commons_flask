@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Action Completed · {{ tool_title }}{% endblock %}
+
+{% block _navbar %}{% endblock %}
+
+{% block content_fluid %}
+{% block popup_action_content %}
+<div class="container mt-5 text-center">
+    <div class="card shadow-sm">
+        <div class="card-body py-5">
+            <h4 class="mb-4">Action Completed</h4>
+            <p class="text-muted mb-4">You can now return to the main window.</p>
+            <p>This window will close automatically in <span id="countdown" class="fw-bold fs-5 text-primary">5</span>
+                seconds...</p>
+            <button class="btn btn-outline-secondary mt-3" onclick="window.close()">Close Now</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let seconds = 5;
+    const countdownElement = document.getElementById('countdown');
+
+    const interval = setInterval(() => {
+        seconds--;
+        countdownElement.textContent = seconds;
+
+        if (seconds <= 0) {
+            clearInterval(interval);
+            window.close();
+        }
+    }, 1000);
+</script>
+{% endblock %}
