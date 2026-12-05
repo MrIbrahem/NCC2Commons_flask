@@ -64,7 +64,7 @@
     <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
     <script src="{{ url_for('static', filename='js/data_table_ajax/macros.js') }}"></script>
     <script src="{{ url_for('static', filename='js/data_table_ajax/table.js') }}"></script>
-    
+    {% block extra_js %}{% endblock %}
     <script>
         $(document).ready(function () {
             // Prism.highlightAll();
