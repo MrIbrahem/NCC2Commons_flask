@@ -14,7 +14,7 @@ from .objects import (
     NCCommonsFilesObject,
     FilesProcessedItem,
 )
-from ....api_services.clients.ncc_files import NccApiService, NC_COMMONS_API_ENDPOINT
+from ....api_services.clients.ncc_files import NccApiService
 from .files_processor import NccFilesProcessor
 
 logger = logging.getLogger(__name__)

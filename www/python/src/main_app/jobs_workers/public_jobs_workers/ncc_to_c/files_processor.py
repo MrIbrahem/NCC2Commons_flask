@@ -32,7 +32,6 @@ class NccFilesProcessor:
     ) -> None:
         self.job_id = job_id
         self.site = site
-        self.exists: dict[str, Any] = {}
         self.args = args
 
         self.upload_service = upload_service or UploadService(self.site)  # pyright: ignore[reportArgumentType]
@@ -53,7 +52,6 @@ class NccFilesProcessor:
         if file_page.exists():
             file_info.steps.download.skip("Skipped - file already exists on Commons")
             file_info.steps.upload.skip("Skipped - file already exists on Commons")
-
             return False
 
         # ----------------------------------

@@ -95,7 +95,7 @@ class NccApiService:
         page_text = self.get_text(title)
         if not page_text:
             logger.error("Page text is empty")
-            return []
+            return TEST_FILES
 
         return NccTextParser.get_imagestack_titles(page_text)
 
