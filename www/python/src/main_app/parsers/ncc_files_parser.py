@@ -22,8 +22,7 @@ TEMPTY_INFORMATION_TEMPLATE = """{{Information
 |Source =
 |Author =
 |Permission = http://creativecommons.org/licenses/by-nc-sa/3.0/
-}}
-"""
+}}"""
 
 
 class NccTextParser:
@@ -66,18 +65,33 @@ class NccTextParser:
         return titles
 
     @staticmethod
-    def create_file_text(wikitext: str) -> str:
+    def create_file_text(wikitext: str, nccommons_url: str) -> str:
         information_template = ""
 
+        temp = None
         parsed = wtp.parse(wikitext)
         for tpl in parsed.templates:
             if tpl.name.strip().lower() == "information":
-                information_template = tpl.string
+                temp = tpl
                 break
 
-        if not information_template:
-            logger.warning("No information template found in the text.")
-            information_template = TEMPTY_INFORMATION_TEMPLATE
+        if temp is None:
+            temp = wtp.Template(TEMPTY_INFORMATION_TEMPLATE)
+
+        nccommons_link = f"* [{nccommons_url} nccommons.org]"
+
+        # add nccommons_link to `Source` arg
+        source_arg = temp.get_arg("Source")
+        if source_arg is None:
+            temp.set_arg("Source", nccommons_link)
+        else:
+            source_arg.value = f"{source_arg.value}\n{nccommons_link}"
+
+        information_template = temp.string
+
+        # Remove default CC license if the file is marked as PD-medical
+        if "{{PD-medical}}" in information_template:
+            information_template = information_template.replace("{{CC-BY-NC-SA-3.0}}", "")
 
         text = [
             "== {{int:summary}} ==",

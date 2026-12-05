@@ -44,6 +44,11 @@ class FilesProcessedItem(OneItem):
     imageinfo: dict[str, Any] | None = None
     _wikitext: str = ""
 
+    @property
+    def nccommons_url(self) -> str:
+        name = self.title.replace(" ", "_").removeprefix("File:")
+        return f"https://nccommons.org/wiki/File:{name}"
+
 
 @dataclass
 class NCCommonsFilesObject(SharedworkerObject):

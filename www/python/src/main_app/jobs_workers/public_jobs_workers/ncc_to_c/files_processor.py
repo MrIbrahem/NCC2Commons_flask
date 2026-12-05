@@ -131,7 +131,7 @@ class NccFilesProcessor:
             self._fail(info, step, "Page text does not contain {{Information}}")
             return False
 
-        wikitext = NccTextParser.create_file_text(page_text)
+        wikitext = NccTextParser.create_file_text(page_text, info.nccommons_url)
         info._wikitext = wikitext
 
         step.result = True
