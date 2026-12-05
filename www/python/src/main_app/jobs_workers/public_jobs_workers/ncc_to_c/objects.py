@@ -15,9 +15,6 @@ class Stages(SharedMapToJson):
     load_files: StageDetail = field(
         default_factory=lambda: StageDetail(name="files", message="Getting files"),
     )
-    processfiles: StageDetail = field(
-        default_factory=lambda: StageDetail(name="processfiles", message="process Files"),
-    )
 
 
 @dataclass

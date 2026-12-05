@@ -12,6 +12,7 @@ from ....jobs.base_worker import BaseObjectsJobWorker
 from ....jobs.objects import JobsRunner
 from .files_processor import NccFilesProcessor
 from .objects import (
+    StageDetail,
     FilesProcessedItem,
     NCCommonsFilesObject,
 )
@@ -58,19 +59,22 @@ class ImportNCCommonsFilesWorker(BaseObjectsJobWorker[NCCommonsFilesObject]):
     # Public API
     # ------------------
 
-    def _stage_load_files(self) -> bool:
+    def _stage_load_files(self, stage: StageDetail) -> bool:
+        stage.status = "running"
         # ----------------------------------------------
+
         review_files = self.args.get("review_files", "0").strip()
         files = self.args.get("files", [])
 
         if review_files == "1" and not files:
             self.log_errors("No files selected")
             self.result.status = "skipped"
+            stage.skipped("No files selected")
             return False
 
         if not self.result.title:
-            self.log_errors("No title selected")
-            self.result.status = "skipped"
+            self.result.failed("No title selected")
+            stage.failed("No title selected")
             return False
 
         if review_files == "0":
@@ -79,9 +83,12 @@ class ImportNCCommonsFilesWorker(BaseObjectsJobWorker[NCCommonsFilesObject]):
         if not files:
             self.log_errors("No files found")
             self.result.status = "skipped"
+            stage.status = "skipped"
             return False
 
         self.result.files = files
+        stage.status = "completed"
+        stage.message = f"Found {len(files)} files"
         return True
 
     def process(self) -> NCCommonsFilesObject:
@@ -89,7 +96,8 @@ class ImportNCCommonsFilesWorker(BaseObjectsJobWorker[NCCommonsFilesObject]):
 
         # ----------------------------------------------
         # Stage 1: load files
-        if not self._stage_load_files():
+        stage = self.result.stages.load_files
+        if self._stage_load_files(stage) is False:
             return self.result
 
         self.save_progress()
