@@ -158,45 +158,11 @@
                 visible: show_download,
             },
             {
-                data: null,
-                name: 'steps.translations',
-                orderable: false,
-                title: "Translations Inserted",
-                // @ts-ignore
-                render: (row) => row.steps?.translations?.details?.inserted ??
-                    row.steps?.inject?.details?.inserted_translations ?? ''
-            },
-            {
-                data: null,
-                name: 'steps.translations',
-                orderable: false,
-                title: "Translations Updated",
-                // @ts-ignore
-                render: (row) => row.steps?.translations?.details?.updated ??
-                    row.steps?.inject?.details?.updated_translations ?? ''
-            },
-            {
-                data: 'steps.inject',
-                name: 'steps.inject',
-                title: 'Inject',
-                orderable: false,
-                render: renderStep
-            },
-            {
                 data: 'steps.upload',
                 name: 'steps.upload',
                 title: 'Upload',
                 orderable: false,
                 render: renderStep
-            },
-            {
-                data: null,
-                name: 'steps.update_langs',
-                title: 'Update langs',
-                orderable: false,
-                // @ts-ignore
-                // older jobs have no `update_langs` step -> render "-"
-                render: (row) => renderStep(row?.steps?.update_langs ?? { result: null, msg: '-' }),
             },
             {
                 data: 'error',

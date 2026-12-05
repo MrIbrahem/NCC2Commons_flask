@@ -15,6 +15,8 @@ from ....api_services import UploadService
 from ....api_services import FilesService
 from .objects import FilesProcessedItem, FileStep
 
+from ....api_services.clients.ncc_files import NC_COMMONS_API_ENDPOINT
+
 logger = logging.getLogger(__name__)
 
 
@@ -34,7 +36,9 @@ class NccFilesProcessor:
         self.args = args
 
         self.upload_service = upload_service or UploadService(self.site)  # pyright: ignore[reportArgumentType]
-        self.files_service = files_service or FilesService()
+        self.files_service = files_service or FilesService(
+            api_endpoint=NC_COMMONS_API_ENDPOINT,
+        )
         self.output_dir = output_dir
 
     # ------------------------------------------------------------------

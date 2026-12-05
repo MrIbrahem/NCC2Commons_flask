@@ -51,7 +51,6 @@ class FilesProcessedItem(OneItem):
     status: str = "pending"
     error: str | None = None
     steps: FileSteps = field(default_factory=lambda: FileSteps())
-    is_mapping_merged: bool = False
     imageinfo: list[dict[str, Any]] | None = None
 
 

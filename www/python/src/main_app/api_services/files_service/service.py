@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
 
 BASE_COMMONS_URL = "https://commons.wikimedia.org/wiki/Special:FilePath/"
 
+COMMONS_API_ENDPOINT = "https://commons.wikimedia.org/w/api.php"
 
 ALL_II_PROPS = [
     "timestamp",
@@ -45,8 +46,10 @@ class FilesService:
     def __init__(
         self,
         http_client: HttpClient | None = None,
+        api_endpoint: str | None = None,
     ) -> None:
         self.http_client = http_client or HttpClient(use_session=True)
+        self.api_endpoint = api_endpoint or COMMONS_API_ENDPOINT
 
     def get_file_info(
         self,
@@ -65,9 +68,6 @@ class FilesService:
         if not prefixed_file_name:
             return FileInfo(error="No file name provided")
 
-        # Define API endpoint and parameters
-        url = "https://commons.wikimedia.org/w/api.php"
-
         params = {
             "action": "query",
             "format": "json",
@@ -78,7 +78,11 @@ class FilesService:
         }
 
         try:
-            response = self.http_client.get(url, params=params, timeout=10)
+            response = self.http_client.get(
+                self.api_endpoint,
+                params=params,
+                timeout=10,
+            )
             response.raise_for_status()
             data = response.json()
         except requests.RequestException as err:
