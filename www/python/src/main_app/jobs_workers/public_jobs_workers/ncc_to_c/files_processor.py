@@ -53,6 +53,7 @@ class NccFilesProcessor:
         if file_page.exists():
             file_info.steps.download.skip("Skipped - file already exists on Commons")
             file_info.steps.upload.skip("Skipped - file already exists on Commons")
+            file_info.status = "skipped"
             return False
 
         # ----------------------------------
