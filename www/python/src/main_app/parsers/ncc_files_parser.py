@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any
 
 import wikitextparser as wtp
@@ -10,37 +11,6 @@ import wikitextparser as wtp
 logger = logging.getLogger(__name__)
 
 FILES_EXTENSIONS = (".jpg", ".jpeg", ".png", ".gif")
-
-TEST_TEXT = """
-== Longitudinal ==
-{{Imagestack
-|width=850
-|title=Radiopaedia case Acute sialadenitis id: 150254 study: 124809
-|align=centre
-|loop=no
-|File:Acute sialadenitis (Radiopaedia 150254-124809 Longitudinal 1).jpg|
-|File:Acute sialadenitis (Radiopaedia 150254-124809 Longitudinal 2).jpg|
-|File:Acute sialadenitis (Radiopaedia 150254-124809 Longitudinal 3).jpg|
-|File:Acute sialadenitis (Radiopaedia 150254-124809 Longitudinal 4).jpg|
-|File:Acute sialadenitis (Radiopaedia 150254-124809 Longitudinal 5).jpg|
-}}
-== Transverse ==
-{{Imagestack
-|width=850
-|title=Radiopaedia case Acute sialadenitis id: 150254 study: 124809
-|align=centre
-|loop=no
-|File:Acute sialadenitis (Radiopaedia 150254-124809 Transverse 1).jpg|
-|File:Acute sialadenitis (Radiopaedia 150254-124809 Transverse 2).jpg|
-|File:Acute sialadenitis (Radiopaedia 150254-124809 Transverse 3).jpg|
-|File:Acute sialadenitis (Radiopaedia 150254-124809 Transverse 4).jpg|
-|File:Acute sialadenitis (Radiopaedia 150254-124809 Transverse 5).jpg|
-}}
-[[Category:Sort studies fixed]]
-[[Category:Radiopaedia case 150254 Acute sialadenitis|*]]
-[[Category:Radiopaedia sets]]
-[[Category:Radiopaedia sets ten images]]
-"""
 
 
 class NccTextParser:
@@ -55,6 +25,30 @@ class NccTextParser:
             if target.lower().endswith(FILES_EXTENSIONS) and target.startswith("File:"):
                 target = target[5:]
                 titles.append(target.strip())
+
+        return titles
+
+    @staticmethod
+    def get_imagestack_titles(text: str, filter_duplicates: bool = True, with_prefix: bool = False) -> list[str]:
+        # Parse the text using wikitextparser
+        parsed = wtp.parse(text)
+
+        # --- Extract all file names from {{Imagestack|...}}
+        titles: list[Any] = []
+
+        for tpl in parsed.templates:
+            if tpl.name.strip().lower() == "imagestack":
+                # Find all filenames inside this template
+                extensions = "|".join(FILES_EXTENSIONS).replace(".", r"\.")
+                matches = re.findall(rf"File:([^\n|!]+(?:{extensions}))", tpl.string, flags=re.I)
+
+                titles.extend(m.strip() for m in matches)
+
+        if filter_duplicates:
+            titles = list(set(titles))
+
+        if with_prefix:
+            titles = [f"File:{title}" for title in titles]
 
         return titles
 
