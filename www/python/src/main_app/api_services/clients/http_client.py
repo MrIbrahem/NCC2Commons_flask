@@ -184,6 +184,7 @@ class HttpClient(HttpHelper):
         json_data: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
         timeout: float = 15.0,
+        **kwargs: Any,
     ) -> dict[str, Any]:
         """Perform a request without raising; return a result dict.
 
@@ -205,6 +206,7 @@ class HttpClient(HttpHelper):
                 json_data=json_data,
                 headers=headers,
                 timeout=timeout,
+                **kwargs,
             )
         except requests.Timeout:
             result["error"] = "Request timed out"

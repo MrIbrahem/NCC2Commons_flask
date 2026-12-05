@@ -87,25 +87,14 @@ class NccApiService:
         self.timeout = timeout
         self.http_client = http_client or HttpClient(use_session=True, default_timeout=self.timeout)
 
-    def request(
-        self,
-        method: str,
-        params: dict[str, Any] | None = None,
-        data: dict[str, Any] | None = None,
-    ) -> requests.Response:
-        """Perform a request to the API."""
-        response = self.http_client.request(
-            method=method,
-            url=NC_COMMONS_API_ENDPOINT,
-            params=params,
-            data=data,
-            allow_redirects=True,
-        )
-        return response
-
-    def get(self, params: dict[str, Any]) -> dict[str, Any]:
+    def _request(self, params: dict[str, Any]) -> dict[str, Any]:
         try:
-            response = self.request("GET", params=params)
+            response = self.http_client.request(
+                method="GET",
+                url=NC_COMMONS_API_ENDPOINT,
+                params=params,
+                allow_redirects=True,
+            )
             response.raise_for_status()
             return response.json()
         except requests.RequestException as e:
@@ -124,31 +113,37 @@ class NccApiService:
             "titles": title,
             "formatversion": "2",
             "rvprop": "content",
+            "rvslots": "main",
         }
+
         try:
-            response = self.request("GET", params=params)
-            response.raise_for_status()
-            data = response.json()
+            data = self._request(params=params)
         except Exception as e:
             logger.error("Request failed: %s", e)
             return ""
 
-        # "query": { "pages": [ { "revisions": [  "content": ""
         query = data.get("query", {})
         pages = query.get("pages", [])
         if not pages:
+            logger.error("No pages found")
             return ""
 
         revisions = pages[0].get("revisions")
         if not revisions:
+            logger.error("No revisions found")
             return ""
 
-        content = revisions[0].get("content") or ""
+        content = revisions[0].get("slots", {}).get("main", {}).get("content", "")
+
+        logger.debug("Content: %r", len(content))
         return content
 
     def load_files(self, title: str) -> list[str]:
-        page_text = self.get_text(title) or TEST_TEXT
+        logger.debug("Load files from %s", title)
+
+        page_text = self.get_text(title)
         if not page_text:
+            logger.error("Page text is empty")
             return []
 
         return NccTextParser.get_files_from_wikilinks(page_text)
