@@ -48,9 +48,7 @@ class NccFilesProcessor:
     def process_one_file(self, file_info: FilesProcessedItem) -> bool:
         file_info.status = "running"
 
-        title = file_info.title
-
-        file_page = MwClientPage(title, self.commons_site)
+        file_page = MwClientPage(file_info.prefixed_file_title, self.commons_site)
 
         if file_page.exists():
             file_info.steps.download.skip("Skipped - file already exists on Commons")
