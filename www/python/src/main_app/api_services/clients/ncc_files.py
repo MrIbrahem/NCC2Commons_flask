@@ -97,7 +97,7 @@ class NccApiService:
             logger.error("Page text is empty")
             return []
 
-        return NccTextParser.get_files_from_wikilinks(page_text)
+        return NccTextParser.get_imagestack_titles(page_text)
 
 
 __all__ = [

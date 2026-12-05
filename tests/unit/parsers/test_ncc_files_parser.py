@@ -28,7 +28,7 @@ TEST_TEXT = """
 |File:Acute sialadenitis (Radiopaedia 150254-124809 Transverse 3).jpg|
 |File:Acute sialadenitis (Radiopaedia 150254-124809 Transverse 4).jpg|
 |File:Acute sialadenitis (Radiopaedia 150254-124809 Transverse 5).jpg|
-|File:Acute sialadenitis (Radiopaedia 150254-124809 Transverse 5).jpg|
+|[[File:Acute sialadenitis (Radiopaedia 150254-124809 Transverse 5).jpg]]|
 }}
 [[Category:Sort studies fixed]]
 [[Category:Radiopaedia case 150254 Acute sialadenitis|*]]
@@ -42,7 +42,7 @@ class TestNccTextParserFromWikilinks:
     def test_parse(self):
         parser = NccTextParser()
         files = parser.get_files_from_wikilinks(TEST_TEXT)
-        assert files == []
+        assert len(files) == 1
 
 
 class TestNccTextParserFromImagestack:

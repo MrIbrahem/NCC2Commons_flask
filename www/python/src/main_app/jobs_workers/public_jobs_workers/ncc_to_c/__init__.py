@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from .worker import SamplesWorker
+from .worker import ImportNCCommonsFilesWorker
 from .form_handler import NccFormRequest
 
 __all__ = [
-    "SamplesWorker",
+    "ImportNCCommonsFilesWorker",
     "NccFormRequest",
 ]
