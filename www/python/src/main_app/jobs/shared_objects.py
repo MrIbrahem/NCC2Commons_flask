@@ -111,7 +111,6 @@ class StepResult:
     result: bool | None = None
     msg: str = ""
     details: dict[str, Any] | None = None
-
     def _update(self, result: bool | None = None, msg: str = "", details: dict[str, Any] | None = None) -> None:
         self.result = result
 

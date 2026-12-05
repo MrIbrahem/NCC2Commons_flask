@@ -5,7 +5,7 @@ Worker module for job_sample.
 from __future__ import annotations
 
 import logging
-import time
+from pathlib import Path
 
 from ....jobs.base_worker import BaseObjectsJobWorker
 from ....jobs.objects import JobsRunner
@@ -15,6 +15,7 @@ from .objects import (
     FilesProcessedItem,
 )
 from ....api_services.clients import NccApiService
+from .files_processor import NccFilesProcessor
 
 logger = logging.getLogger(__name__)
 
@@ -26,8 +27,23 @@ class ImportNCCommonsFilesWorker(BaseObjectsJobWorker[NCCommonsFilesObject]):
 
     JOB_TYPE: str = "ncc_to_c"
 
-    def __init__(self, data: JobsRunner) -> None:
+    def __init__(
+        self,
+        data: JobsRunner,
+        *,
+        output_dir: Path | None = None,
+        files_processor: NccFilesProcessor | None = None,
+    ) -> None:
         super().__init__(data)
+
+        self.output_dir = output_dir or self.app_settings.paths.flask_data_dir / "download_files"
+
+        self.files_processor = files_processor or NccFilesProcessor(
+            self.job_id,
+            self._site,  # pyright: ignore[reportArgumentType]
+            self.args,
+            output_dir=self.output_dir,
+        )
 
     def create_result(self) -> NCCommonsFilesObject:
         return NCCommonsFilesObject(
@@ -74,6 +90,16 @@ class ImportNCCommonsFilesWorker(BaseObjectsJobWorker[NCCommonsFilesObject]):
         if not self._stage_load_files():
             return self.result
 
+        self.save_progress()
+
+        # ----------------------------------------------
+        if not self._check_site(log_error=False):
+            self.log_no_site_error()
+            return self.result
+
+        self.files_processor.site = self.site
+        self.files_processor.upload_service.site = self.site
+
         # ----------------------------------------------
         # Stage 2: process files
         self.process_files(self.result.files)
@@ -91,7 +117,7 @@ class ImportNCCommonsFilesWorker(BaseObjectsJobWorker[NCCommonsFilesObject]):
 
             file_info = FilesProcessedItem(title=file)
 
-            ok = self.files_processor.process_one_item(file_info)
+            ok = self.files_processor.process_one_file(file_info)
             self.result.update_status(file_info)
 
             if ok and self.check_cancel_db_periodic():

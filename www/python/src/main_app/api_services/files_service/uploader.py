@@ -287,7 +287,7 @@ class UploadService:
     #  upload methods
     # ----------------------
 
-    def upload_svg(
+    def upload_file(
         self,
         filename: str,
         file_path: Path,

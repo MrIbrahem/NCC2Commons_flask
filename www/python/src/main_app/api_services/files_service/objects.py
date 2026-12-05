@@ -65,6 +65,7 @@ class FileInfo(SharedMapToJson):
 @dataclass
 class DownloadAndSaveData(SharedMapToJson):
     result: str
+    success: bool | None = None
     path: str | Path | None = None
     size_bytes: int | None = None
     error: str | None = None

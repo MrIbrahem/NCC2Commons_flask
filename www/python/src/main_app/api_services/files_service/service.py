@@ -1,10 +1,9 @@
 import logging
 from pathlib import Path
-from urllib.parse import quote
 
 import requests
 
-from ..clients import CommonsSession, HttpClient
+from ..clients import HttpClient
 from .objects import (
     DownloadAndSaveData,
     FileInfo,
@@ -48,10 +47,6 @@ class FilesService:
         http_client: HttpClient | None = None,
     ) -> None:
         self.http_client = http_client or HttpClient(use_session=True)
-        self.downloader = CommonsSession(
-            http_client=self.http_client,
-            timeout=30,
-        )
 
     def get_file_info(
         self,
@@ -173,6 +168,7 @@ class FilesService:
         *,
         title: str,
         out_dir: Path,
+        file_url: str,
         overwrite_download: bool = True,
     ) -> DownloadAndSaveData:
         """
@@ -200,10 +196,7 @@ class FilesService:
 
         # Use the core download function with shorter timeout
         try:
-            normalized_name = title.replace(" ", "_")
-            url = f"{BASE_COMMONS_URL}{quote(normalized_name)}"
-
-            download_result = self.downloader.get_with_retry_obj(url=url, max_attempts=5)
+            download_result = self.http_client.get_with_retry_obj(url=file_url, max_attempts=5)
 
         except Exception as e:
             logger.error(f"Failed: {title} -> {e}")
@@ -223,7 +216,12 @@ class FilesService:
         # save part
         saved = write_bytes_to_file(content=content, filename=title, output_dir=out_dir)
         if saved.success:
-            return DownloadAndSaveData(result="success", path=str(saved.path), size_bytes=size_bytes)
+            return DownloadAndSaveData(
+                success=True,
+                result="success",
+                path=str(saved.path),
+                size_bytes=size_bytes,
+            )
         else:
             msg = f"Failed to save file: {saved.error}"
             return DownloadAndSaveData(result="failed", error=msg, size_bytes=size_bytes)

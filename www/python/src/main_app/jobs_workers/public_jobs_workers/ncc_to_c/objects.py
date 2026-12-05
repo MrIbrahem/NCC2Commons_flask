@@ -4,10 +4,21 @@ Objects for job_sample worker.
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from typing import Any
 
-from ....jobs.shared_objects import Summary, SharedworkerObject, SharedMapToJson
+from ....jobs.shared_objects import Summary, SharedworkerObject, SharedMapToJson, OneItem
+
+
+@dataclass
+class FileStep(SharedMapToJson):
+    result: Any = None
+    msg: str = ""
+    newrevid: int | None = None
+
+    def skip(self, msg: str) -> None:
+        self.result = None
+        self.msg = msg
 
 
 @dataclass
@@ -29,40 +40,19 @@ class Stages(SharedMapToJson):
 
 
 @dataclass
-class StepResult(SharedMapToJson):
-    result: bool | None = None
-    msg: str = ""
-    details: dict[str, Any] | None = None
-
-    def _update(self, result: bool | None | str = "z", msg: str = "", details: dict[str, Any] | None = None) -> None:
-
-        if result is None or isinstance(result, bool):
-            self.result = result
-
-        if msg:
-            self.msg = msg
-
-        if details:
-            self.details = details
-
-
-@dataclass
 class FileSteps(SharedMapToJson):
-    download: StepResult = field(default_factory=lambda: StepResult())
-    upload: StepResult = field(default_factory=lambda: StepResult())
+    download: FileStep = field(default_factory=lambda: FileStep())
+    upload: FileStep = field(default_factory=lambda: FileStep())
 
 
 @dataclass
-class FilesProcessedItem(SharedMapToJson):
-    title: str
+class FilesProcessedItem(OneItem):
     file_path: str | None = None
     status: str = "pending"
     error: str | None = None
     steps: FileSteps = field(default_factory=lambda: FileSteps())
     is_mapping_merged: bool = False
-
-    def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+    imageinfo: list[dict[str, Any]] | None = None
 
 
 @dataclass
@@ -99,7 +89,6 @@ class NCCommonsFilesObject(SharedworkerObject):
 
 
 __all__ = [
-    "StepResult",
     "FilesProcessedItem",
     "NCCommonsFilesObject",
 ]
