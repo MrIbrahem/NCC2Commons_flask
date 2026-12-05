@@ -13,6 +13,7 @@ from .commons_client import (
 )
 from .http_client import ApiRequestError, HttpClient
 from .toolforge import ToolforgeApiService, ToolForgeJob, ToolforgeJobsService
+from .ncc_files import NccApiService
 
 __all__ = [
     "ToolForgeJob",
@@ -23,4 +24,5 @@ __all__ = [
     "CommonsSession",
     "ToolforgeApiService",
     "ToolforgeJobsService",
+    "NccApiService",
 ]

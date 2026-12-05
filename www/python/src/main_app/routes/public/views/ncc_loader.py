@@ -13,7 +13,7 @@ from flask import (
     render_template,
 )
 from flask.views import MethodView
-from ....api_services.ncc_files import NccApiService
+from ....api_services.clients import NccApiService
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +24,7 @@ class Ncc2cLoaderView(MethodView):
 
     def get(self) -> str:
         title = request.args.get("title", "").strip()
-        files = NccApiService.load_files(title)
+        files = NccApiService().load_files(title)
 
         return render_template(
             self.template,
@@ -39,7 +39,7 @@ class Ncc2cLoaderView(MethodView):
             flash("Title is required", "warning")
             return redirect(request.referrer)
 
-        files = NccApiService.load_files(title)
+        files = NccApiService().load_files(title)
         if not files:
             flash("No files founded", "error")
 
