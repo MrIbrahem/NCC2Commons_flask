@@ -87,6 +87,10 @@ class NccFilesProcessor:
         logger.info(info.imageinfo)
 
         file_url = ""
+        if not file_url:
+            logger.warning("Job %s: No file URL found for %s", self.job_id, info.title)
+            self._fail(info, step, "No file URL found")
+            return False
 
         download_result = self.files_service.download_and_save(
             title=info.title,
