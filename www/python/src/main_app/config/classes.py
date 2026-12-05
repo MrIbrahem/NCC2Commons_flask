@@ -11,9 +11,6 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 
-# --- Helper Functions ---
-
-
 def _env_bool(name: str, default: bool = False) -> bool:
     """Convert environment variable to boolean."""
     value = os.getenv(name)
@@ -216,6 +213,7 @@ class Paths:
     log_dir: Path
     jobs_path: Path
     admin_jobs_path: Path
+
     # ------------------------------------------------------------------
     # Factory helpers
     # ------------------------------------------------------------------
@@ -237,7 +235,7 @@ class Paths:
             flask_data_dir=flask_data_dir,
             log_dir=flask_data_dir / "logs",
             jobs_path=flask_data_dir / "public_jobs",
-            admin_jobs_path=flask_data_dir / "admins_jobs",
+            admin_jobs_path=flask_data_dir / "admin_jobs",
         )
 
     def all_paths(self) -> list[Path]:

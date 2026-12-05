@@ -41,7 +41,10 @@
                     <form method="post" action="{{ url_for('public_jobs.start_job', job_type='ncc_to_c') }}"
                         id="ncc_form">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-                        <input type="hidden" id="title" name="title" value="{{ form.title if form else "" }}">
+                        <input type="hidden" name="title" value="{{ form.title if form else "" }}">
+                        <input type="hidden" value="{{ '1' if not form or form.upload == "1" else '' }}" name="upload">
+                        <input type="hidden" value="{{ '1' if form and form.review_files == "1" else '' }}"
+                            name="review_files">
 
                         {% for file in files %}
                         <label

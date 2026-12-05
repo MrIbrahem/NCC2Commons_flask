@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from ...jobs.objects import JobData
-from .ncc_to_c import SamplesWorker
+from .ncc_to_c import SamplesWorker, NccFormRequest
 
 jobs_data_for_all_pages: dict[str, JobData] = {
     "ncc_to_c": JobData(
@@ -15,7 +15,7 @@ jobs_data_for_all_pages: dict[str, JobData] = {
         description="""
             imports files from <a href="https://nccommons.org"> NC Commons </a> into
             <a href="https://commons.wikimedia.org">Wikimedia Commons</a>.""",
-        request_form_handler=SamplesWorker.handle_request_form,
+        request_form_handler=NccFormRequest.handle_request_form,
     ),
 }
 
