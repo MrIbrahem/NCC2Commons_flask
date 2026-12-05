@@ -39,7 +39,7 @@ class ImportNCCommonsFilesWorker(BaseObjectsJobWorker[NCCommonsFilesObject]):
 
         self.output_dir = output_dir or self.app_settings.paths.flask_data_dir / "download_files"
 
-        self.upload_files = self.args.get("upload", "0").strip() == "1"
+        self.upload_files = False  # self.args.get("upload", "0").strip() == "1"
 
         self.ncc_api_service = ncc_api_service or NccApiService()
         self.ncc_files_service = ncc_files_service or NccFilesProcessor(

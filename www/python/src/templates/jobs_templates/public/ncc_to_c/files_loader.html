@@ -42,7 +42,7 @@
                         id="ncc_form">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                         <input type="hidden" name="title" value="{{ form.title if form else "" }}">
-                        <input type="hidden" value="{{ '1' if not form or form.upload == "1" else '' }}" name="upload">
+                        <input type="hidden" value="{{ '1' if form and form.upload == "1" else '' }}" name="upload">
                         <input type="hidden" value="{{ '1' if form and form.review_files == "1" else '' }}"
                             name="review_files">
 
