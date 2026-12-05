@@ -63,7 +63,7 @@ class FilesService:
         if iiprops:
             iiprops = [p for p in iiprops if p in ALL_II_PROPS]
         else:
-            iiprops = ["metadata"]
+            iiprops = ["metadata", "url"]
 
         if not prefixed_file_name:
             return FileInfo(error="No file name provided")

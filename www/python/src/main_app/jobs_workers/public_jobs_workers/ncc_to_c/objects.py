@@ -51,7 +51,7 @@ class FilesProcessedItem(OneItem):
     status: str = "pending"
     error: str | None = None
     steps: FileSteps = field(default_factory=lambda: FileSteps())
-    imageinfo: list[dict[str, Any]] | None = None
+    imageinfo: dict[str, Any] | None = None
 
 
 @dataclass

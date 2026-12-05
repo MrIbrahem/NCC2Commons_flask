@@ -83,10 +83,11 @@ class NccFilesProcessor:
             self._fail(info, step, "Failed to get file info")
             return False
 
-        info.imageinfo = _file_info.imageinfo
+        info.imageinfo = _file_info.imageinfo[0] if _file_info.imageinfo else {}
         logger.info(info.imageinfo)
 
-        file_url = ""
+        file_url = info.imageinfo.get("url")
+
         if not file_url:
             logger.warning("Job %s: No file URL found for %s", self.job_id, info.title)
             self._fail(info, step, "No file URL found")
