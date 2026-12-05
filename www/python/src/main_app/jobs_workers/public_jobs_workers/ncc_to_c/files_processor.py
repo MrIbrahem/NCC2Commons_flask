@@ -112,15 +112,19 @@ class NccFilesProcessor:
         upload_step = file_info.steps.upload
         file_name = file_info.prefixed_file_title
 
-        # page = MwClientPage(file_name, self.site)
-        # wikitext = page.get_text()
+        page = MwClientPage(file_name, self.site)
 
-        summary = ""
+        # TODO: wikitext need to be checked
+        wikitext = page.get_text()
+        wikitext += "[[Category:Files imported from NC Commons]]"
+
+        summary = "Import from NC Commons"
 
         upload_result = self.upload_service.upload_file(
             filename=file_name,
             file_path=Path(file_info.file_path),  # pyright: ignore[reportArgumentType]
             summary=summary,
+            description=wikitext,
             new_file=True,
         )
 
