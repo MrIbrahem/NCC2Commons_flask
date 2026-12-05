@@ -25,7 +25,7 @@ class JobData:
     job_class: Callable
 
     job_list_template: str = "jobs_templates/base_list.html"
-    job_details_template: str = "jobs_templates/_help_templates/shared_details.html"
+    job_details_template: str = "jobs_templates/base_details.html"
 
     job_args: list[dict[str, str]] = field(default_factory=list)
     load_settings: bool = False
@@ -41,6 +41,7 @@ class JobData:
     image: str | None = None
     memory: str | None = None
     cpu: str | None = None
+    request_form_handler: Callable | None = None
 
 
 __all__ = [

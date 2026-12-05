@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% from "_macros/temp.html" import card_header, stats_card, status_icon, commons_file_link, render_step, commons_link %}
+
+{% block title %} {{ tool_title }} {% endblock %}
+
+{% block content_fluid %}
+
+<div class="container py-2">
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <div
+                class="row d-flex flex-column flex-md-row flex-sm-row justify-content-between align-items-md-center gy-2">
+                <div class='col-md-8'>
+                    <span class="h4 mb-0">
+                        {{ commons_link(form.title if form and form.title else "z", domain='nccommons.org') }}
+                    </span>
+                </div>
+                <div class='col-md-4'>
+                    <div class="align-items-end">
+                        <button type="submit" form="ncc_form" class="btn btn-outline-primary w-100">Start</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            {% if files %}
+            <!-- Selectable files list -->
+            <div class="card border">
+                <div class="card-header bg-body-tertiary d-flex justify-content-between align-items-center py-2 px-3">
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" role="switch" id="select_all" name="select_all"
+                            checked>
+                        <label class="form-check-label fw-semibold" for="select_all">Select all</label>
+                    </div>
+                    <span class="badge text-bg-secondary rounded-pill" id="selected_count">
+                        {{ files|length }} / {{ files|length }}
+                    </span>
+                </div>
+                <div class="list-group list-group-flush" id="files_list_group"
+                    style="max-height: 420px; overflow-y: auto;">
+                    <form method="post" action="{{ url_for('public_jobs.start_job', job_type='ncc_to_c') }}"
+                        id="ncc_form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <input type="hidden" name="title" value="{{ form.title if form else "" }}">
+                        <input type="hidden" value="{{ '1' if form and form.upload == "1" else '' }}" name="upload">
+                        <input type="hidden" value="{{ '1' if form and form.review_files == "1" else '' }}"
+                            name="review_files">
+
+                        {% for file in files %}
+                        <label
+                            class="list-group-item list-group-item-action d-flex align-items-center gap-2 py-2 px-3 mb-0"
+                            for="file_{{ loop.index }}">
+                            <input class="form-check-input file-checkbox mt-0 flex-shrink-0" type="checkbox"
+                                value="{{ file }}" id="file_{{ loop.index }}" name="files" checked>
+                            <span class="text-break">{{ file }}</span>
+                        </label>
+                        {% endfor %}
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if files %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Cache DOM elements for file selection controls
+        const selectAllEl = document.getElementById("select_all");
+        const fileCheckboxes = Array.from(document.querySelectorAll("#files_list_group .file-checkbox"));
+        const countBadge = document.getElementById("selected_count");
+
+        function updateSelectAllState() {
+            const total = fileCheckboxes.length;
+            const checkedCount = fileCheckboxes.filter((cb) => cb.checked).length;
+
+            if (countBadge) {
+                countBadge.textContent = `${checkedCount} / ${total}`;
+            }
+
+            if (!selectAllEl) return;
+
+            if (checkedCount === 0) {
+                selectAllEl.checked = false;
+                selectAllEl.indeterminate = false;
+            } else if (checkedCount === total) {
+                selectAllEl.checked = true;
+                selectAllEl.indeterminate = false;
+            } else {
+                selectAllEl.checked = false;
+                selectAllEl.indeterminate = true;
+            }
+        }
+
+        if (selectAllEl) {
+            selectAllEl.addEventListener("change", function () {
+                const shouldCheck = selectAllEl.checked;
+                fileCheckboxes.forEach((cb) => {
+                    cb.checked = shouldCheck;
+                });
+                updateSelectAllState();
+            });
+        }
+
+        fileCheckboxes.forEach((cb) => {
+            cb.addEventListener("change", updateSelectAllState);
+        });
+
+        // Initialize counter and switch state on load
+        updateSelectAllState();
+    });
+</script>
+{% endif %}
+{% endblock %}

@@ -7,9 +7,9 @@
 {% set title = result_data.title or (result_data.args.title if result_data.args else None) %}
 {% if title %}
 <tr>
-    <th>Template:</th>
+    <th>Radiopaedia sets Title:</th>
     <td>
-        {{ commons_link(title) }}
+        {{ commons_link(title, domain='nccommons.org') }}
     </td>
 </tr>
 {% endif %}
@@ -28,7 +28,7 @@
 
 <!-- Pipeline Stages -->
 {% if result_data.stages %}
-{% set stage_order = ['text', 'translations'] %}
+{% set stage_order = ['load_files'] %}
 <div class="table-responsive mb-3">
     <table class="table table-striped table-sm mb-0">
         <thead>
@@ -66,11 +66,6 @@
             <div class="col">
                 {{ stats_card('Uploaded', result_data.files_success | length, "success", "") }}
             </div>
-            {#
-            <div class="col">
-                {{ stats_card('Updated', pages_updated | length, "info", "") }}
-            </div>
-            #}
             <div class="col">
                 {{ stats_card('Skipped', result_data.files_skipped | length, "secondary", "") }}
             </div>
@@ -162,36 +157,11 @@
                 orderable: false,
                 visible: show_download,
             },
+            
             {
-                data: 'steps.nested',
-                name: 'steps.nested',
-                title: "Nested tags",
-                render: renderStep,
-                orderable: false,
-                visible: show_nested
-            },
-            {
-                data: null,
-                name: 'steps.translations',
-                orderable: false,
-                title: "Translations Inserted",
-                // @ts-ignore
-                render: (row) => row.steps?.translations?.details?.inserted ??
-                    row.steps?.inject?.details?.inserted_translations ?? ''
-            },
-            {
-                data: null,
-                name: 'steps.translations',
-                orderable: false,
-                title: "Translations Updated",
-                // @ts-ignore
-                render: (row) => row.steps?.translations?.details?.updated ??
-                    row.steps?.inject?.details?.updated_translations ?? ''
-            },
-            {
-                data: 'steps.inject',
-                name: 'steps.inject',
-                title: 'Inject',
+                data: 'steps.wikitext',
+                name: 'steps.wikitext',
+                title: 'File text',
                 orderable: false,
                 render: renderStep
             },
@@ -201,15 +171,6 @@
                 title: 'Upload',
                 orderable: false,
                 render: renderStep
-            },
-            {
-                data: null,
-                name: 'steps.update_langs',
-                title: 'Update langs',
-                orderable: false,
-                // @ts-ignore
-                // older jobs have no `update_langs` step -> render "-"
-                render: (row) => renderStep(row?.steps?.update_langs ?? { result: null, msg: '-' }),
             },
             {
                 data: 'error',

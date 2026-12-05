@@ -4,106 +4,81 @@ Objects for job_sample worker.
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
-from typing import Any
+from dataclasses import dataclass, field
+from typing import Any, Literal
 
-from ....jobs.shared_objects import Summary, WorkerMapping
-
-
-@dataclass
-class StageDetail:
-    name: str = ""
-    status: str = "pending"
-    message: str = ""
-    data: Any = None
+from ....jobs.shared_objects import StageDetail, OneItem, SharedMapToJson, SharedworkerObject, Summary
 
 
 @dataclass
-class Stages:
-    text: StageDetail = field(
-        default_factory=lambda: StageDetail(
-            name="text",
-            message="Getting text",
-        )
-    )
-    titles: StageDetail = field(
-        default_factory=lambda: StageDetail(
-            name="titles",
-            message="Getting titles",
-        )
-    )
-    processfiles: StageDetail = field(
-        default_factory=lambda: StageDetail(
-            name="processfiles",
-            message="process Files",
-        )
+class Stages(SharedMapToJson):
+    load_files: StageDetail = field(
+        default_factory=lambda: StageDetail(name="files", message="Getting files"),
     )
 
 
 @dataclass
-class StepResult:
-    result: bool | None = None
+class FileStep(SharedMapToJson):
+    result: Any = None
     msg: str = ""
-    details: dict[str, Any] | None = None
+    newrevid: int | None = None
 
-    def _update(self, result: bool | None | str = "z", msg: str = "", details: dict[str, Any] | None = None) -> None:
-
-        if result is None or isinstance(result, bool):
-            self.result = result
-
-        if msg:
-            self.msg = msg
-
-        if details:
-            self.details = details
+    def skip(self, msg: str) -> None:
+        self.result = None
+        self.msg = msg
 
 
 @dataclass
-class FileSteps:
-    download: StepResult = field(default_factory=lambda: StepResult())
-    load_mapping: StepResult = field(default_factory=lambda: StepResult())
-    languages: StepResult = field(default_factory=lambda: StepResult())
+class FileSteps(SharedMapToJson):
+    download: FileStep = field(default_factory=lambda: FileStep())
+    wikitext: FileStep = field(default_factory=lambda: FileStep())
+    upload: FileStep = field(default_factory=lambda: FileStep())
 
 
 @dataclass
-class FilesProcessedItem:
-    title: str
+class FilesProcessedItem(OneItem):
     file_path: str | None = None
-    status: str = "pending"
+    status: Literal["pending", "running", "success", "skipped", "failed", "completed"] = "pending"
     error: str | None = None
     steps: FileSteps = field(default_factory=lambda: FileSteps())
-    is_mapping_merged: bool = False
-
-    def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+    imageinfo: dict[str, Any] | None = None
+    _wikitext: str = ""
 
 
 @dataclass
-class ExtractFilesTranslationsObject(WorkerMapping):
+class NCCommonsFilesObject(SharedworkerObject):
     summary: Summary = field(default_factory=Summary)
     title: str | None = None
+    files: list[str] = field(default_factory=list)
 
     stages: Stages = field(default_factory=Stages)
-    mapping: dict[str, Any] = field(default_factory=dict)
-    languages: list[str] = field(default_factory=list)
 
-    files_processed: list[FilesProcessedItem] = field(default_factory=list)
     files_success: list[FilesProcessedItem] = field(default_factory=list)
+    files_skipped: list[FilesProcessedItem] = field(default_factory=list)
     files_failed: list[FilesProcessedItem] = field(default_factory=list)
+    files_processed: list[FilesProcessedItem] = field(default_factory=list)
 
-    mapping_mereged: int = 0
-    note: str = ""
+    def update_status(self, info: FilesProcessedItem) -> None:
+        """ """
+        self.summary.processed += 1
 
-    def to_json(self) -> dict[str, Any]:
-        """
-        Converts the dataclass instance back to its original dictionary format.
-        """
+        if info.status in ["pending", "running"]:
+            info.status = "completed"
 
-        return asdict(self)
+        if info.status == "success":
+            self.files_success.append(info)
+
+        elif info.status == "skipped":
+            self.files_skipped.append(info)
+
+        elif info.status == "failed":
+            self.files_failed.append(info)
+
+        else:
+            self.files_processed.append(info)
 
 
 __all__ = [
-    "StepResult",
     "FilesProcessedItem",
-    "ExtractFilesTranslationsObject",
+    "NCCommonsFilesObject",
 ]

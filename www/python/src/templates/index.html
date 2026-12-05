@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "jobs_templates/public/ncc_to_c/macros.html" import ncc_to_c_start_form %}
 
 {% block title %} {{ tool_title }} {% endblock %}
 
@@ -17,39 +18,7 @@
 
     <div class="card">
         <div class="card-body">
-            <form action='up2.php' method='POST'>
-
-                <div class='row'>
-                    <div class='col-md-10'>
-                        <div class='input-group mb-3'>
-                            <div class='input-group-prepend'>
-                                <span class='input-group-text'>Title</span>
-                            </div>
-                            <input class='form-control' type='text' id='title' name='title' value="" />
-                        </div>
-                    </div>
-                    <div class='col-md-2'>
-                        <input class='btn btn-outline-primary' size='10' name='start' value='get files'
-                            onclick="javascript:get_files();" />
-                        <span id="load_files" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"
-                            style="display:none;"></span>
-                    </div>
-                </div>
-                <div class='row'>
-                    <div class='col-md-12'>
-                        <div class='input-group mb-3'>
-                            <div class='input-group-prepend'>
-                                <span class='input-group-text' id="filescount">Files</span>
-                            </div>
-                            <textarea class='form-control' type='text' id='files' name='files' rows='10'
-                                required></textarea>
-                        </div>
-                    </div>
-                </div>
-                <div class='input-group'>
-                    <input class='btn btn-outline-primary' type='submit' name='start' value='start' disabled />
-                </div>
-            </form>
+            {{ ncc_to_c_start_form() }}
         </div>
     </div>
 
