@@ -12,6 +12,7 @@ from ...templates_markups.navbar_list import main_nav_list
 from ..objects import RouteModule
 from .shared_jobs_registrar import SharedJobRoutesRegistrar
 from .views import (
+    NccLoaderView,
     AuthView,
     MainView,
     ProfileView,
@@ -21,6 +22,7 @@ PUBLIC_ROUTE_MODULES: list[RouteModule] = [
     RouteModule(route_cls=MainView, name="main", url_prefix=""),
     RouteModule(route_cls=AuthView, name="auth", url_prefix=""),  # "/auth"
     RouteModule(route_cls=ProfileView, name="profile", url_prefix="/profile"),
+    RouteModule(route_cls=NccLoaderView, name="nccloader", url_prefix="/ncc_loader"),
     RouteModule(
         route_cls=SharedJobRoutesRegistrar,
         name="public_jobs",

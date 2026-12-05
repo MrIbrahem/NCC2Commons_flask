@@ -7,9 +7,9 @@
 {% set title = result_data.title or (result_data.args.title if result_data.args else None) %}
 {% if title %}
 <tr>
-    <th>Template:</th>
+    <th>Radiopaedia sets Title:</th>
     <td>
-        {{ commons_link(title) }}
+        {{ commons_link(title, domain='nccommons.org') }}
     </td>
 </tr>
 {% endif %}
@@ -66,11 +66,6 @@
             <div class="col">
                 {{ stats_card('Uploaded', result_data.files_success | length, "success", "") }}
             </div>
-            {#
-            <div class="col">
-                {{ stats_card('Updated', pages_updated | length, "info", "") }}
-            </div>
-            #}
             <div class="col">
                 {{ stats_card('Skipped', result_data.files_skipped | length, "secondary", "") }}
             </div>
@@ -161,14 +156,6 @@
                 render: renderStep,
                 orderable: false,
                 visible: show_download,
-            },
-            {
-                data: 'steps.nested',
-                name: 'steps.nested',
-                title: "Nested tags",
-                render: renderStep,
-                orderable: false,
-                visible: show_nested
             },
             {
                 data: null,

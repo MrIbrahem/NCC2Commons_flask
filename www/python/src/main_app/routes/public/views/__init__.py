@@ -7,9 +7,11 @@ from __future__ import annotations
 from .auth_route import AuthView
 from .main_route import MainView
 from .profile_view import ProfileView
+from .ncc_loader import NccLoaderView
 
 __all__ = [
     "MainView",
     "ProfileView",
     "AuthView",
+    "NccLoaderView",
 ]

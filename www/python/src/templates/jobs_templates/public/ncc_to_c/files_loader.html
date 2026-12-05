@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros/temp.html" import card_header, stats_card, status_icon, commons_file_link, render_step, commons_link %}
+
+{% block title %} {{ tool_title }} {% endblock %}
+
+{% block content_fluid %}
+
+<div class="container py-2">
+    <div class="card">
+        <div class="card-header">
+            <div class="row d-flex flex-column flex-md-row flex-sm-row justify-content-between align-items-md-center">
+                <div class='col-md-8'>
+                    <span class="h4">
+                        {{ commons_link(form.title if form and form.title else "z", domain='nccommons.org') }}
+                    </span>
+                </div>
+                <div class='col-md-4'>
+                    <div class="align-items-end">
+                        <button type="submit" class="btn btn-outline-primary w-100">Start</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <form method="post" action="{{ url_for('public_jobs.start_job', job_type='ncc_to_c') }}">
+                <div class="row gy-2 gx-3 align-items-center mb-4">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <div class="col-sm-12 col-md-9">
+                        <input type="hidden" id="title" name="title" value="{{ form.title if form else "" }}">
+                    </div>
+                    <div class='row'>
+                        <div class='col-md-12'>
+                            <div class='input-group mb-3'>
+                                <div class='input-group-prepend'>
+                                    <span class='input-group-text' id="filescount">Files</span>
+                                </div>
+                                <textarea class='form-control' type='text' id='files' name='files' rows='5'
+                                    required></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="align-items-center aligncenter">
+                    <button type="submit" class="btn btn-outline-primary w-50">Start</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
