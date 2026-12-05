@@ -69,11 +69,11 @@ class NccFilesProcessor:
 
         # ----------------------------------
         # Step 3 - Upload
-        if self._step_upload(file_info, file_info._wikitext) is False:
+        if not self._step_upload(file_info, file_info._wikitext):
             return False
 
-        file_info.status = "success"
-        return False
+        file_info.status = "completed"
+        return True
 
     # ------------------------------------------------------------------
     # Individual pipeline steps
@@ -181,7 +181,7 @@ class NccFilesProcessor:
         logger.warning("Failed to upload %s", file_info.title)
 
         self._fail(file_info, upload_step, error)
-        file_info.title = ""
+        # file_info.title = ""
         return False
 
     # ------------------------------------------------------------------
