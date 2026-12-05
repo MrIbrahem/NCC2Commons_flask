@@ -15,6 +15,7 @@ jobs_data_for_all_pages: dict[str, JobData] = {
         description="""
             imports files from <a href="https://nccommons.org"> NC Commons </a> into
             <a href="https://commons.wikimedia.org">Wikimedia Commons</a>.""",
+        request_form_handler=SamplesWorker.handle_request_form,
     ),
 }
 

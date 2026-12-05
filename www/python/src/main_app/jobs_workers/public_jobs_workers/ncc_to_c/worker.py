@@ -6,6 +6,9 @@ from __future__ import annotations
 
 import logging
 import time
+from typing import Any
+
+from werkzeug.datastructures import ImmutableMultiDict
 
 from ....jobs.base_worker import BaseObjectsJobWorker
 from ....jobs.objects import JobsRunner
@@ -42,6 +45,12 @@ class SamplesWorker(BaseObjectsJobWorker[ExtractFilesTranslationsObject]):
         # Stage x: do something
         time.sleep(10)
         return self.result
+
+    @staticmethod
+    def handle_request_form(form: ImmutableMultiDict) -> dict[str, Any]:
+        data = form.to_dict()
+        data["files"] = form.getlist("files")
+        return data
 
 
 __all__ = [
