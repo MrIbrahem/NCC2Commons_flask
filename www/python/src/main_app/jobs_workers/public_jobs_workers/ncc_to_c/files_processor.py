@@ -16,6 +16,15 @@ from .objects import FilesProcessedItem, FileStep
 
 logger = logging.getLogger(__name__)
 
+TEXT_TEMPLATE = """== {{int:summary}} ==
+{{Information
+}}
+== {{int:license}} ==
+{{PD-medical}}
+
+[[Category:Files imported from NC Commons]]
+"""
+
 
 class NccFilesProcessor:
     def __init__(
@@ -114,7 +123,7 @@ class NccFilesProcessor:
 
         page = MwClientPage(file_name, self.site)
 
-        # TODO: wikitext need to be checked
+        # TODO: wikitext need to match TEXT_TEMPLATE
         wikitext = page.get_text()
         wikitext += "[[Category:Files imported from NC Commons]]"
 
