@@ -38,7 +38,6 @@ TEST_TEXT = """
 
 
 class TestNccTextParserFromWikilinks:
-
     def test_parse(self):
         parser = NccTextParser()
         files = parser.get_files_from_wikilinks(TEST_TEXT)
@@ -46,7 +45,6 @@ class TestNccTextParserFromWikilinks:
 
 
 class TestNccTextParserFromImagestack:
-
     def test_get_imagestack_titles(self):
         parser = NccTextParser()
         files = parser.get_imagestack_titles(TEST_TEXT)

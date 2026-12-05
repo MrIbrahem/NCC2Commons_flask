@@ -10,7 +10,6 @@ don't leak across tests.
 from __future__ import annotations
 
 import os
-import secrets
 import sys
 import tempfile
 from collections.abc import Callable, Generator
@@ -19,7 +18,6 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
-from cryptography.fernet import Fernet
 from flask.app import Flask
 from flask.testing import FlaskClient
 from pytest_socket import disable_socket

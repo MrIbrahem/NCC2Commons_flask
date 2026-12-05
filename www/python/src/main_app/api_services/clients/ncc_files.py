@@ -7,8 +7,8 @@ from typing import Any
 
 import requests
 
-from . import HttpClient
 from ...parsers.ncc_files_parser import NccTextParser
+from .http_client import HttpClient
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +29,6 @@ TEST_FILES = [
 
 
 class NccApiService:
-
     def __init__(
         self,
         timeout: int = 60,

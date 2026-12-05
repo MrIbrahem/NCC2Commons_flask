@@ -10,12 +10,9 @@ from typing import Any
 
 from mwclient.client import Site
 
-from ....api_services import MwClientPage
-from ....api_services import UploadService
-from ....api_services import FilesService
-from .objects import FilesProcessedItem, FileStep
-
+from ....api_services import FilesService, MwClientPage, UploadService
 from ....api_services.clients.ncc_files import NC_COMMONS_API_ENDPOINT
+from .objects import FilesProcessedItem, FileStep
 
 logger = logging.getLogger(__name__)
 

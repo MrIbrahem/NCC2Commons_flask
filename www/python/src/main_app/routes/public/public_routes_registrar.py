@@ -12,9 +12,9 @@ from ...templates_markups.navbar_list import main_nav_list
 from ..objects import RouteModule
 from .shared_jobs_registrar import SharedJobRoutesRegistrar
 from .views import (
-    NccLoaderView,
     AuthView,
     MainView,
+    NccLoaderView,
     ProfileView,
 )
 

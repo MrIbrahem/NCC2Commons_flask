@@ -5,21 +5,21 @@ from __future__ import annotations
 import logging
 
 from flask import (
-    url_for,
-    redirect,
-    flash,
-    request,
     Blueprint,
+    flash,
+    redirect,
     render_template,
+    request,
+    url_for,
 )
 from flask.views import MethodView
+
 from ....api_services.clients import NccApiService
 
 logger = logging.getLogger(__name__)
 
 
 class Ncc2cLoaderView(MethodView):
-
     template = "jobs_templates/public/ncc_to_c/files_loader.html"
 
     def get(self) -> str:

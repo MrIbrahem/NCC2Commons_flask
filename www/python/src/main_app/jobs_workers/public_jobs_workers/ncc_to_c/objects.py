@@ -7,7 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from ....jobs.shared_objects import Summary, SharedworkerObject, SharedMapToJson, OneItem
+from ....jobs.shared_objects import OneItem, SharedMapToJson, SharedworkerObject, Summary
 
 
 @dataclass
