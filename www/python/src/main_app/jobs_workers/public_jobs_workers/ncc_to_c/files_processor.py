@@ -6,44 +6,39 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any
 
 from mwclient.client import Site
 
+from ....api_services.clients.ncc_files import NccApiService
+from ....parsers.ncc_files_parser import NccTextParser
 from ....api_services import FilesService, MwClientPage, UploadService
 from ....api_services.clients.ncc_files import NC_COMMONS_API_ENDPOINT
 from .objects import FilesProcessedItem, FileStep
 
 logger = logging.getLogger(__name__)
 
-TEXT_TEMPLATE = """== {{int:summary}} ==
-{{Information
-}}
-== {{int:license}} ==
-{{PD-medical}}
-
-[[Category:Files imported from NC Commons]]
-"""
-
 
 class NccFilesProcessor:
     def __init__(
         self,
-        job_id: int,
-        site: Site,
-        args: dict[str, Any],
+        commons_site: Site,
         output_dir: Path,
-        files_service: FilesService | None = None,
+        ncc_files_service: FilesService | None = None,
         upload_service: UploadService | None = None,
+        ncc_api_service: NccApiService | None = None,
+        upload_files: bool | None = None,
     ) -> None:
-        self.job_id = job_id
-        self.site = site
-        self.args = args
+        self.commons_site = commons_site
 
-        self.upload_service = upload_service or UploadService(self.site)  # pyright: ignore[reportArgumentType]
-        self.files_service = files_service or FilesService(
+        self.ncc_files_service = ncc_files_service or FilesService(
             api_endpoint=NC_COMMONS_API_ENDPOINT,
         )
+        self.upload_service = upload_service or UploadService(
+            self.commons_site,
+        )
+        self.ncc_api_service = ncc_api_service or NccApiService()
+
+        self.upload_files = upload_files
         self.output_dir = output_dir
 
     # ------------------------------------------------------------------
@@ -51,9 +46,11 @@ class NccFilesProcessor:
     # ------------------------------------------------------------------
 
     def process_one_file(self, file_info: FilesProcessedItem) -> bool:
+        file_info.status = "running"
+
         title = file_info.title
 
-        file_page = MwClientPage(title, self.site)
+        file_page = MwClientPage(title, self.commons_site)
 
         if file_page.exists():
             file_info.steps.download.skip("Skipped - file already exists on Commons")
@@ -62,15 +59,20 @@ class NccFilesProcessor:
 
         # ----------------------------------
         # Step 1 - Download
-        if not self._step_download(file_info):
+        if self._step_download(file_info) is False:
             return False
 
         # ----------------------------------
-        # Step 2 - Upload
-        if not self._step_upload(file_info):
+        # Step 2 - Create text
+        if self._step_wikitext(file_info) is False:
             return False
 
-        file_info.status = "completed"
+        # ----------------------------------
+        # Step 3 - Upload
+        if self._step_upload(file_info, file_info._wikitext) is False:
+            return False
+
+        file_info.status = "success"
         return False
 
     # ------------------------------------------------------------------
@@ -81,9 +83,9 @@ class NccFilesProcessor:
         """Download the original file. Returns True on success."""
         step = info.steps.download
 
-        _file_info = self.files_service.get_file_info(info.prefixed_file_title)
+        _file_info = self.ncc_files_service.get_file_info(info.prefixed_file_title)
         if not _file_info.exists:
-            logger.warning("Job %s: Failed to get file info for %s", self.job_id, info.title)
+            logger.warning("Failed to get file info for %s", info.title)
             self._fail(info, step, "Failed to get file info")
             return False
 
@@ -93,11 +95,11 @@ class NccFilesProcessor:
         file_url = info.imageinfo.get("url")
 
         if not file_url:
-            logger.warning("Job %s: No file URL found for %s", self.job_id, info.title)
+            logger.warning("No file URL found for %s", info.title)
             self._fail(info, step, "No file URL found")
             return False
 
-        download_result = self.files_service.download_and_save(
+        download_result = self.ncc_files_service.download_and_save(
             title=info.title,
             out_dir=self.output_dir,
             file_url=file_url,
@@ -111,21 +113,41 @@ class NccFilesProcessor:
             return True
 
         error_msg = download_result.error or "Unknown download error"
-        logger.warning("Job %s: Failed to download %s", self.job_id, info.title)
+        logger.warning("Failed to download %s", info.title)
 
         self._fail(info, step, error_msg)
         return False
 
-    def _step_upload(self, file_info: FilesProcessedItem) -> bool | None:
+    def _step_wikitext(self, info: FilesProcessedItem) -> bool:
+        step = info.steps.wikitext
+
+        page_text = self.ncc_api_service.get_text(info.prefixed_file_title)
+        if not page_text:
+            logger.warning("Failed to get page text for %s", info.title)
+            self._fail(info, step, "Failed to get page text")
+            return False
+
+        if not NccTextParser.has_information_template(page_text):
+            logger.warning("Page text for %s does not contain {{Information}}", info.title)
+            self._fail(info, step, "Page text does not contain {{Information}}")
+            return False
+
+        wikitext = NccTextParser.create_file_text(page_text)
+        info._wikitext = wikitext
+
+        step.result = True
+        step.msg = "wikitext Created"
+        return True
+
+    def _step_upload(self, file_info: FilesProcessedItem, wikitext: str) -> bool | None:
         """Upload the cropped file. Returns True if upload succeeded or was skipped."""
         upload_step = file_info.steps.upload
         file_name = file_info.prefixed_file_title
 
-        page = MwClientPage(file_name, self.site)
-
-        # TODO: wikitext need to match TEXT_TEMPLATE
-        wikitext = page.get_text()
-        wikitext += "[[Category:Files imported from NC Commons]]"
+        if self.upload_files is False:
+            upload_step.skip("Skipped - upload_files is False")
+            file_info.status = "skipped"
+            return None
 
         summary = "Import from NC Commons"
 
@@ -138,17 +160,15 @@ class NccFilesProcessor:
         )
 
         if upload_result.ok:
-            logger.info("Job %s: Successfully uploaded %s", self.job_id, file_info.title)
+            logger.info("Successfully uploaded %s", file_info.title)
             upload_step.result = True
             upload_step.msg = f"Uploaded as {file_info.title}"
-            file_info.status = "uploaded"
-
+            file_info.status = "success"
             return True
 
         if upload_result.existing_file_name or upload_result.error == "skipped":
             logger.warning(
-                "Job %s: Skipped upload for %s (file already exists on Commons)",
-                self.job_id,
+                "Skipped upload for %s (file already exists on Commons)",
                 file_info.title,
             )
             upload_step.skip("Skipped - file already exists on Commons")
@@ -158,7 +178,7 @@ class NccFilesProcessor:
             return None
 
         error = upload_result.error or "Unknown upload error"
-        logger.warning("Job %s: Failed to upload %s", self.job_id, file_info.title)
+        logger.warning("Failed to upload %s", file_info.title)
 
         self._fail(file_info, upload_step, error)
         file_info.title = ""

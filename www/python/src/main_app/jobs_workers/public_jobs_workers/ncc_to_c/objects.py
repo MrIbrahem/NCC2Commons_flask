@@ -5,9 +5,19 @@ Objects for job_sample worker.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
 
-from ....jobs.shared_objects import OneItem, SharedMapToJson, SharedworkerObject, Summary
+from ....jobs.shared_objects import StageDetail, OneItem, SharedMapToJson, SharedworkerObject, Summary
+
+
+@dataclass
+class Stages(SharedMapToJson):
+    load_files: StageDetail = field(
+        default_factory=lambda: StageDetail(name="files", message="Getting files"),
+    )
+    processfiles: StageDetail = field(
+        default_factory=lambda: StageDetail(name="processfiles", message="process Files"),
+    )
 
 
 @dataclass
@@ -22,36 +32,20 @@ class FileStep(SharedMapToJson):
 
 
 @dataclass
-class StageDetail(SharedMapToJson):
-    name: str = ""
-    status: str = "pending"
-    message: str = ""
-    data: Any = None
-
-
-@dataclass
-class Stages(SharedMapToJson):
-    load_files: StageDetail = field(
-        default_factory=lambda: StageDetail(name="files", message="Getting files"),
-    )
-    processfiles: StageDetail = field(
-        default_factory=lambda: StageDetail(name="processfiles", message="process Files"),
-    )
-
-
-@dataclass
 class FileSteps(SharedMapToJson):
     download: FileStep = field(default_factory=lambda: FileStep())
+    wikitext: FileStep = field(default_factory=lambda: FileStep())
     upload: FileStep = field(default_factory=lambda: FileStep())
 
 
 @dataclass
 class FilesProcessedItem(OneItem):
     file_path: str | None = None
-    status: str = "pending"
+    status: Literal["pending", "running", "success", "skipped", "failed", "completed"] = "pending"
     error: str | None = None
     steps: FileSteps = field(default_factory=lambda: FileSteps())
     imageinfo: dict[str, Any] | None = None
+    _wikitext: str = ""
 
 
 @dataclass

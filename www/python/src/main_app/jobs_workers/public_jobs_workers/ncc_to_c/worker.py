@@ -31,17 +31,20 @@ class ImportNCCommonsFilesWorker(BaseObjectsJobWorker[NCCommonsFilesObject]):
         data: JobsRunner,
         *,
         output_dir: Path | None = None,
-        files_processor: NccFilesProcessor | None = None,
+        ncc_files_service: NccFilesProcessor | None = None,
+        ncc_api_service: NccApiService | None = None,
     ) -> None:
         super().__init__(data)
 
         self.output_dir = output_dir or self.app_settings.paths.flask_data_dir / "download_files"
 
-        self.files_processor = files_processor or NccFilesProcessor(
-            self.job_id,
-            self._site,  # pyright: ignore[reportArgumentType]
-            self.args,
+        self.upload_files = self.args.get("upload", "0").strip() == "1"
+
+        self.ncc_api_service = ncc_api_service or NccApiService()
+        self.ncc_files_service = ncc_files_service or NccFilesProcessor(
+            commons_site=self._site,  # pyright: ignore[reportArgumentType]
             output_dir=self.output_dir,
+            ncc_api_service=self.ncc_api_service,
         )
 
     def create_result(self) -> NCCommonsFilesObject:
@@ -71,7 +74,7 @@ class ImportNCCommonsFilesWorker(BaseObjectsJobWorker[NCCommonsFilesObject]):
             return False
 
         if review_files == "0":
-            files = NccApiService().load_files(self.result.title)
+            files = self.ncc_api_service.load_files(self.result.title)
 
         if not files:
             self.log_errors("No files found")
@@ -92,12 +95,14 @@ class ImportNCCommonsFilesWorker(BaseObjectsJobWorker[NCCommonsFilesObject]):
         self.save_progress()
 
         # ----------------------------------------------
-        if not self._check_site(log_error=False):
+        commons_site = self.get_site("commons.wikimedia.org")
+
+        if not commons_site:
             self.log_no_site_error()
             return self.result
 
-        self.files_processor.site = self.site
-        self.files_processor.upload_service.site = self.site
+        self.ncc_files_service.commons_site = commons_site
+        self.ncc_files_service.upload_service.site = commons_site
 
         # ----------------------------------------------
         # Stage 2: process files
@@ -108,6 +113,7 @@ class ImportNCCommonsFilesWorker(BaseObjectsJobWorker[NCCommonsFilesObject]):
     def process_files(self, files: list[str]) -> None:
         per_item = self.get_priority(len(files))
 
+        self.result.summary.total = len(files)
         for n, file in enumerate(files, start=1):
             if self.is_cancelled():
                 break
@@ -116,7 +122,7 @@ class ImportNCCommonsFilesWorker(BaseObjectsJobWorker[NCCommonsFilesObject]):
 
             file_info = FilesProcessedItem(title=file)
 
-            ok = self.files_processor.process_one_file(file_info)
+            ok = self.ncc_files_service.process_one_file(file_info)
             self.result.update_status(file_info)
 
             if ok and self.check_cancel_db_periodic():

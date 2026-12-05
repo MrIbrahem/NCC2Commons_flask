@@ -12,6 +12,19 @@ logger = logging.getLogger(__name__)
 
 FILES_EXTENSIONS = (".jpg", ".jpeg", ".png", ".gif")
 
+TEMPTY_INFORMATION_TEMPLATE = """{{Information
+|Description =
+* Radiopaedia case ID:
+* Image ID:
+* Plane projection:
+* modality:
+|Date =
+|Source =
+|Author =
+|Permission = http://creativecommons.org/licenses/by-nc-sa/3.0/
+}}
+"""
+
 
 class NccTextParser:
     @staticmethod
@@ -51,6 +64,36 @@ class NccTextParser:
             titles = [f"File:{title}" for title in titles]
 
         return titles
+
+    @staticmethod
+    def create_file_text(wikitext: str) -> str:
+        information_template = ""
+
+        parsed = wtp.parse(wikitext)
+        for tpl in parsed.templates:
+            if tpl.name.strip().lower() == "information":
+                information_template = tpl.string
+                break
+
+        if not information_template:
+            logger.warning("No information template found in the text.")
+            information_template = TEMPTY_INFORMATION_TEMPLATE
+
+        text = [
+            "== {{int:summary}} ==",
+            information_template,
+            "\n",
+            "== {{int:license}} ==",
+            "{{PD-medical}}",
+            "\n",
+            "[[Category:Files imported from NC Commons]]",
+        ]
+
+        return "\n".join(text)
+
+    @staticmethod
+    def has_information_template(page_text: str) -> bool:
+        return "{{information" in page_text.lower()
 
 
 __all__ = [
