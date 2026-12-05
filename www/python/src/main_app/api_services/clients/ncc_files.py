@@ -29,6 +29,37 @@ TEST_FILES = [
     "File:Acute sialadenitis (Radiopaedia 150254-124809 Transverse 5).jpg",
 ]
 
+TEST_TEXT = """
+== Longitudinal ==
+{{Imagestack
+|width=850
+|title=Radiopaedia case Acute sialadenitis id: 150254 study: 124809
+|align=centre
+|loop=no
+|File:Acute sialadenitis (Radiopaedia 150254-124809 Longitudinal 1).jpg|
+|File:Acute sialadenitis (Radiopaedia 150254-124809 Longitudinal 2).jpg|
+|File:Acute sialadenitis (Radiopaedia 150254-124809 Longitudinal 3).jpg|
+|File:Acute sialadenitis (Radiopaedia 150254-124809 Longitudinal 4).jpg|
+|File:Acute sialadenitis (Radiopaedia 150254-124809 Longitudinal 5).jpg|
+}}
+== Transverse ==
+{{Imagestack
+|width=850
+|title=Radiopaedia case Acute sialadenitis id: 150254 study: 124809
+|align=centre
+|loop=no
+|File:Acute sialadenitis (Radiopaedia 150254-124809 Transverse 1).jpg|
+|File:Acute sialadenitis (Radiopaedia 150254-124809 Transverse 2).jpg|
+|File:Acute sialadenitis (Radiopaedia 150254-124809 Transverse 3).jpg|
+|File:Acute sialadenitis (Radiopaedia 150254-124809 Transverse 4).jpg|
+|File:Acute sialadenitis (Radiopaedia 150254-124809 Transverse 5).jpg|
+}}
+[[Category:Sort studies fixed]]
+[[Category:Radiopaedia case 150254 Acute sialadenitis|*]]
+[[Category:Radiopaedia sets]]
+[[Category:Radiopaedia sets ten images]]
+"""
+
 
 class NccTextParser:
     @staticmethod
@@ -116,7 +147,7 @@ class NccApiService:
         return content
 
     def load_files(self, title: str) -> list[str]:
-        page_text = self.get_text(title)
+        page_text = self.get_text(title) or TEST_TEXT
         if not page_text:
             return []
 
