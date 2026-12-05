@@ -16,13 +16,13 @@
                 </div>
                 <div class='col-md-4'>
                     <div class="align-items-end">
-                        <button type="submit" class="btn btn-outline-primary w-100">Start</button>
+                        <button type="submit" form="ncc_form" class="btn btn-outline-primary w-100">Start</button>
                     </div>
                 </div>
             </div>
         </div>
         <div class="card-body">
-            <form method="post" action="{{ url_for('public_jobs.start_job', job_type='ncc_to_c') }}">
+            <form method="post" action="{{ url_for('public_jobs.start_job', job_type='ncc_to_c') }}" id="ncc_form">
                 <div class="row gy-2 gx-3 align-items-center mb-4">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                     <div class="col-sm-12 col-md-9">
@@ -34,14 +34,11 @@
                                 <div class='input-group-prepend'>
                                     <span class='input-group-text' id="filescount">Files</span>
                                 </div>
-                                <textarea class='form-control' type='text' id='files' name='files' rows='5'
-                                    required></textarea>
+                                <textarea class='form-control' type='text' id='files' name='files' rows='5' required>
+                                </textarea>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="align-items-center aligncenter">
-                    <button type="submit" class="btn btn-outline-primary w-50">Start</button>
                 </div>
             </form>
         </div>
