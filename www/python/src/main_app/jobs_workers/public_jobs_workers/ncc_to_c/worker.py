@@ -46,6 +46,7 @@ class ImportNCCommonsFilesWorker(BaseObjectsJobWorker[NCCommonsFilesObject]):
             commons_site=self._site,  # pyright: ignore[reportArgumentType]
             output_dir=self.output_dir,
             ncc_api_service=self.ncc_api_service,
+            upload_files=self.upload_files,
         )
 
     def create_result(self) -> NCCommonsFilesObject:
