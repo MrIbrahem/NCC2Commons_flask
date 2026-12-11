@@ -4,7 +4,7 @@ from typing import Any
 
 import requests
 
-from ..clients import HttpClient
+from ... import HttpClient
 from .objects import (
     DownloadAndSaveData,
     FileInfo,

@@ -14,7 +14,7 @@ from flask import (
 )
 from flask.views import MethodView
 
-from ....api_services.clients import NccApiService
+from ....clients import NccApiService
 
 logger = logging.getLogger(__name__)
 

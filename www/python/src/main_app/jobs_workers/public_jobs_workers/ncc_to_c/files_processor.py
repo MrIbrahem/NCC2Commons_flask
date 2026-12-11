@@ -9,10 +9,10 @@ from pathlib import Path
 
 from mwclient.client import Site
 
-from ....api_services.clients.ncc_files import NccApiService
+from ....clients.ncc_files import NccApiService
 from ....parsers.ncc_files_parser import NccTextParser
-from ....api_services import FilesService, MwClientPage, UploadService
-from ....api_services.clients.ncc_files import NC_COMMONS_API_ENDPOINT
+from ....clients.api_services import FilesService, MwClientPage, UploadService
+from ....clients.ncc_files import NC_COMMONS_API_ENDPOINT
 from .objects import FilesProcessedItem, FileStep
 
 logger = logging.getLogger(__name__)

@@ -7,7 +7,7 @@ from typing import Any
 
 import requests
 
-from ...parsers.ncc_files_parser import NccTextParser
+from ..parsers.ncc_files_parser import NccTextParser
 from .http_client import HttpClient
 
 logger = logging.getLogger(__name__)
