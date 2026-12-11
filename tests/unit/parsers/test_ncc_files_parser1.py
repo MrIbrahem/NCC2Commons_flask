@@ -9,8 +9,6 @@ from __future__ import annotations
 import logging
 
 import pytest
-
-
 from src.main_app.parsers.ncc_files_parser import (
     FILES_EXTENSIONS,
     TEMPTY_INFORMATION_TEMPLATE,

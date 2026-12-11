@@ -10,9 +10,9 @@ from .category_members_api import CategoryMembersService
 from .commons_client import (
     CommonsSession,
 )
-from .http_client import ApiRequestError, HttpClient
+from .http_client.http_client import ApiRequestError, HttpClient
+from .http_client.objects import GetWithRetryData
 from .ncc_files import NccApiService
-from .objects import GetWithRetryData
 from .toolforge import ToolforgeApiService, ToolForgeJob, ToolforgeJobsService
 
 __all__ = [
