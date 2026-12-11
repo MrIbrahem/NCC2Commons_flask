@@ -10,6 +10,7 @@ don't leak across tests.
 from __future__ import annotations
 
 import os
+import secrets
 import sys
 import tempfile
 from collections.abc import Callable, Generator
@@ -18,6 +19,7 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
+from cryptography.fernet import Fernet
 from flask.app import Flask
 from flask.testing import FlaskClient
 from pytest_socket import disable_socket
@@ -34,6 +36,17 @@ if sys:
     # entrypoint src/app.py does the same trick.
     _REPO = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(_REPO / "www/python"))
+
+    # ── Set ALL env vars before any src.* import ─────────────────────────────────
+    # config.py executes get_settings() at module level and raises RuntimeError
+    # if FLASK_SECRET_KEY is missing, so every env var must be set here first,
+    # before any import that pulls in src.main_app.
+    os.environ.setdefault("FLASK_SECRET_KEY", secrets.token_hex(16))
+    os.environ.setdefault("FLASK_ENV", "testing")
+    os.environ.setdefault("APP_ENV", "testing")
+    os.environ.setdefault("OAUTH_ENCRYPTION_KEY", Fernet.generate_key().decode("utf-8"))
+    os.environ.setdefault("OAUTH_CONSUMER_KEY", "test-consumer-key")
+    os.environ.setdefault("OAUTH_CONSUMER_SECRET", "test-consumer-secret")
 
     # Get the project root directory (parent of pytests folder)
     project_root = Path(__file__).parent.parent
