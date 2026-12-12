@@ -160,7 +160,8 @@ def test_build_callback_url(app: Flask, service: AuthFlowService) -> None:
     with app.test_request_context("/"):
         url = service.build_callback_url("state-xyz")
 
-    assert "state=state-xyz" in url
+    # assert "state=state-xyz" in url
+    assert "oauth_token=state-xyz" in url
     assert "/callback" in url
 
 
@@ -187,7 +188,8 @@ def test_start_login_success(
         mocks["token_signer"].sign_state_token.assert_called_once_with("fixed-nonce")
         mocks["oauth_service"].create_authorization_url.assert_called_once()
         callback_arg = mocks["oauth_service"].create_authorization_url.call_args[0][0]
-        assert "state=signed:fixed-nonce" in callback_arg
+        # assert "state=signed:fixed-nonce" in callback_arg
+        assert "oauth_token=signed:fixed-nonce" in callback_arg
 
 
 def test_start_login_raises_returns_failure(

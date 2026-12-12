@@ -60,10 +60,15 @@ class AuthFlowService:
     # ------------------------------------------------------------------
 
     def build_callback_url(self, signed_state: str) -> str:
+        # request_token_key might not be `state`
+        data = {
+            self.request_token_key: signed_state,
+        }
         return url_for(
             "auth.callback",
             _external=True,
-            state=signed_state,
+            **data,
+            # state=signed_state,
         )
 
     def start_login(
