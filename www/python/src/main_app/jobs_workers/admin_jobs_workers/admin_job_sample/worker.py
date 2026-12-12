@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import logging
 
-
 from ....jobs.base_worker import BaseObjectsJobWorker
 from ....jobs.objects import JobsRunner
 from .objects import CollectTemplatesDataWorkerObject

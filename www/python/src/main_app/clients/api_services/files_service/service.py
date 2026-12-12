@@ -1,9 +1,10 @@
 import logging
 from pathlib import Path
+from typing import Any
 
 import requests
 
-from ..clients import HttpClient
+from ... import HttpClient
 from .objects import (
     DownloadAndSaveData,
     FileInfo,
@@ -145,7 +146,7 @@ class FilesService:
         if not metadata:
             return FileLanguagesMap(error=f"Metadata array empty for {prefixed_file_name}")
 
-        translations: list[object] = []
+        translations: list[Any] = []
         for entry in metadata:
             if isinstance(entry, dict) and entry.get("name") == "translations":
                 value = entry.get("value")
@@ -200,7 +201,10 @@ class FilesService:
 
         # Use the core download function with shorter timeout
         try:
-            download_result = self.http_client.get_with_retry_obj(url=file_url, max_attempts=5)
+            download_result = self.http_client.get_with_retry_obj(
+                url=file_url,
+                max_attempts=5,
+            )
 
         except Exception as e:
             logger.error(f"Failed: {title} -> {e}")

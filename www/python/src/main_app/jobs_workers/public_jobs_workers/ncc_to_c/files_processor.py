@@ -9,10 +9,9 @@ from pathlib import Path
 
 from mwclient.client import Site
 
-from ....api_services.clients.ncc_files import NccApiService
+from ....clients.api_services import FilesService, MwClientPage, UploadService
+from ....clients.ncc_files import NC_COMMONS_API_ENDPOINT, NccApiService
 from ....parsers.ncc_files_parser import NccTextParser
-from ....api_services import FilesService, MwClientPage, UploadService
-from ....api_services.clients.ncc_files import NC_COMMONS_API_ENDPOINT
 from .objects import FilesProcessedItem, FileStep
 
 logger = logging.getLogger(__name__)
@@ -131,7 +130,7 @@ class NccFilesProcessor:
             self._fail(info, step, "Page text does not contain {{Information}}")
             return False
 
-        wikitext = NccTextParser.create_file_text(page_text)
+        wikitext = NccTextParser.create_file_text(page_text, info.nccommons_url)
         info._wikitext = wikitext
 
         step.result = True

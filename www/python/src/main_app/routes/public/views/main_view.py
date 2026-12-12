@@ -19,6 +19,9 @@ logger = logging.getLogger(__name__)
 class IndexView(MethodView):
     """View to handle requests for the main application landing page."""
 
+    VIEW_NAME = "index"
+    VIEW_PATH = "/"
+
     def get(self) -> str:
         """Serve the landing page."""
         return render_template(
@@ -28,6 +31,9 @@ class IndexView(MethodView):
 
 class FaviconView(MethodView):
     """View to serve the application favicon."""
+
+    VIEW_NAME = "favicon"
+    VIEW_PATH = "/favicon.ico"
 
     def get(self) -> Response:
         """Stream ``favicon.ico`` from the static folder."""
@@ -41,6 +47,9 @@ class FaviconView(MethodView):
 class MainHealthView(MethodView):
     """Health check endpoint for load balancers and monitoring."""
 
+    VIEW_NAME = "healthz"
+    VIEW_PATH = "/healthz"
+
     def get(self) -> tuple[dict[str, str], int]:
         """Return health status."""
         return {"status": "ok"}, 200
@@ -48,6 +57,9 @@ class MainHealthView(MethodView):
 
 class MainToolinfoView(MethodView):
     """Serve the Toolhub metadata file (toolinfo.json)."""
+
+    VIEW_NAME = "toolinfo"
+    VIEW_PATH = "/toolinfo.json"
 
     def get(self) -> Response:
         """Stream ``toolinfo.json`` from the static folder."""
@@ -61,13 +73,20 @@ class MainToolinfoView(MethodView):
 class MainView:
     """Registrar for the main application views."""
 
+    NAME = "main"
+    URL_PREFIX = ""
+
     @staticmethod
     def register(bp: Blueprint) -> None:
         """Register main URL rules on the provided blueprint."""
-        bp.add_url_rule("/", view_func=IndexView.as_view("index"))
-        bp.add_url_rule("/favicon.ico", view_func=FaviconView.as_view("favicon"))
-        bp.add_url_rule("/healthz", view_func=MainHealthView.as_view("healthz"))
-        bp.add_url_rule("/toolinfo.json", view_func=MainToolinfoView.as_view("toolinfo"))
+        view_funcs = [
+            IndexView,
+            FaviconView,
+            MainHealthView,
+            MainToolinfoView,
+        ]
+        for x in view_funcs:
+            bp.add_url_rule(x.VIEW_PATH, view_func=x.as_view(x.VIEW_NAME))
 
 
 __all__ = [

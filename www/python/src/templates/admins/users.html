@@ -45,7 +45,7 @@
                 <tbody>
                     {% for user in users %}
                     <tr>
-                        <td> {{ loop.index }} </td>
+                        <th> {{ loop.index }} </th>
                         <td>
                             <a href="{{ url_for('profile.dashboard', user_name=user.username) }}" target="_blank">
                                 {{ user.username }}

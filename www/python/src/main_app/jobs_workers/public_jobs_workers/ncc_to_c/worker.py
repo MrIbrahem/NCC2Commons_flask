@@ -7,14 +7,14 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from ....api_services.clients.ncc_files import NccApiService
+from ....clients.ncc_files import NccApiService
 from ....jobs.base_worker import BaseObjectsJobWorker
 from ....jobs.objects import JobsRunner
 from .files_processor import NccFilesProcessor
 from .objects import (
-    StageDetail,
     FilesProcessedItem,
     NCCommonsFilesObject,
+    StageDetail,
 )
 
 logger = logging.getLogger(__name__)

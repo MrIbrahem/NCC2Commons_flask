@@ -44,7 +44,7 @@
             {% set stage = result_data.stages.get(stage_key) %}
             {% if stage %}
             <tr>
-                <td> {{ loop.index }} </td>
+                <th> {{ loop.index }} </th>
                 <td>{{ stage_key|title }}</td>
                 <td>
                     {{ status_icon(stage.status) }}
@@ -157,7 +157,7 @@
                 orderable: false,
                 visible: show_download,
             },
-            
+
             {
                 data: 'steps.wikitext',
                 name: 'steps.wikitext',

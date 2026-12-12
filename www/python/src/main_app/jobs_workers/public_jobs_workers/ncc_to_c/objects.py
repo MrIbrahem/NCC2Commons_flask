@@ -7,7 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-from ....jobs.shared_objects import StageDetail, OneItem, SharedMapToJson, SharedworkerObject, Summary
+from ....jobs.shared_objects import OneItem, SharedMapToJson, SharedworkerObject, StageDetail, Summary
 
 
 @dataclass
@@ -43,6 +43,11 @@ class FilesProcessedItem(OneItem):
     steps: FileSteps = field(default_factory=lambda: FileSteps())
     imageinfo: dict[str, Any] | None = None
     _wikitext: str = ""
+
+    @property
+    def nccommons_url(self) -> str:
+        name = self.title.replace(" ", "_").removeprefix("File:")
+        return f"https://nccommons.org/wiki/File:{name}"
 
 
 @dataclass

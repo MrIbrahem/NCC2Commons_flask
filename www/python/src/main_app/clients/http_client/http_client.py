@@ -239,7 +239,7 @@ class HttpClient(HttpHelper):
         result["output"] = response.text
         return result
 
-    def get_url_json(self, url: str) -> dict | None:
+    def get_url_json(self, url: str, **kwargs: Any) -> dict | None:
         """Fetch URL content and parse as JSON.
 
         Args:
@@ -250,14 +250,137 @@ class HttpClient(HttpHelper):
             Parsed JSON as dictionary, None on error
         """
         try:
-            response = self.get(url)
+            response = self.get(url, **kwargs)
             response.raise_for_status()
             return response.json()
-        except requests.RequestException as e:
-            logger.debug(f"Request Error: {e}\n{url}")
         except (json.JSONDecodeError, ValueError) as e:
             logger.debug(f"JSON Decode Error: {e}\n{url}")
+        except requests.RequestException as e:
+            logger.debug(f"Request Error: {e}\n{url}")
         return None
+
+    def parse_retry_after(self, retry_after: str | int | None) -> int:
+        """Parse the Retry-After header value, defaulting to 5 seconds."""
+        try:
+            wait_time = int(retry_after) if retry_after else 5
+        except ValueError:
+            wait_time = 5
+
+        return wait_time
+
+    def _handle_response(
+        self,
+        response: requests.Response,
+        attempts: int,
+        max_attempts: int,
+    ) -> tuple[GetWithRetryData | None, int]:
+        """Decide what to do with a response.
+
+        Returns:
+            A tuple ``(final_result, wait_time)``.
+            ``final_result`` is ``None`` when the request should be retried.
+            ``wait_time`` is the number of seconds to wait before retrying
+            (0 when no wait is needed).
+        """
+        status = response.status_code
+
+        # Success: return the content immediately
+        if status == 200:
+            return (
+                GetWithRetryData(
+                    content=response.content,
+                    success=True,
+                    status_code=200,
+                    attempts=attempts,
+                    wait_time=None,
+                ),
+                0,
+            )
+
+        # Not found: no point in retrying
+        if status == 404:
+            return (
+                GetWithRetryData(
+                    content=None,
+                    success=False,
+                    status_code=404,
+                    attempts=attempts,
+                    msg="Not found",
+                    wait_time=None,
+                ),
+                0,
+            )
+
+        # Rate limiting (HTTP 429)
+        if status == 429:
+            retry_after = response.headers.get("Retry-After")
+            wait_time = self.parse_retry_after(retry_after)
+
+            logger.error(f"Hit 429 (Rate Limit). Attempt {attempts + 1}/{max_attempts}. Waiting {wait_time}s...")
+
+            # Waiting too long: give up and let the caller decide
+            if wait_time > 10:
+                logger.error(f"wait time {wait_time} > 10")
+                return (
+                    GetWithRetryData(
+                        content=None,
+                        success=False,
+                        status_code=429,
+                        attempts=attempts,
+                        msg=f"Hit 429 (Rate Limit). wait time: {wait_time}s",
+                        wait_time=wait_time,
+                    ),
+                    wait_time,
+                )
+
+            # Short wait: ask the caller to sleep and retry
+            return None, wait_time
+
+        # Other HTTP errors (e.g., 500, 503): raises HTTPError, which the
+        # caller catches as a RequestException and retries
+        response.raise_for_status()
+        return None, 0
+
+    def get_with_retry_obj(
+        self,
+        url: str,
+        max_attempts: int = 5,
+    ) -> GetWithRetryData:
+        """
+        Get a URL with retry logic for handling rate limiting and network errors.
+        """
+        wait_time = 0
+        attempts = 0
+        while attempts < max_attempts:
+            try:
+                response = self.request(method="GET", url=url)
+
+                result, retry_wait = self._handle_response(response, attempts, max_attempts)
+
+                # Final result (success, 404, or giving up on a long 429 wait)
+                if result is not None:
+                    return result
+
+                # Retry requested: remember the last 429 wait and sleep
+                if retry_wait:
+                    wait_time = retry_wait
+                    time.sleep(retry_wait)
+
+            except requests.RequestException as e:
+                # Handle network failures, timeouts, HTTP 5xx, etc.
+                logger.error(f"Connection error on attempt {attempts + 1}/{max_attempts}: {e}. Retrying in 2s...")
+                time.sleep(2)
+
+            attempts += 1
+
+        # All attempts failed
+        return GetWithRetryData(
+            content=None,
+            success=False,
+            # status_code=429,
+            wait_time=wait_time,
+            attempts=attempts,
+        )
 
     def request_with_retry(
         self,
@@ -311,84 +434,6 @@ class HttpClient(HttpHelper):
 
         error_msg = f"Request to {url} failed after {max_retries} attempts: {last_error}"
         raise ApiRequestError(error_msg) from last_error
-
-    def get_with_retry_obj(
-        self,
-        url: str,
-        max_attempts: int = 5,
-    ) -> GetWithRetryData:
-        """
-        Get a URL with retry logic for handling rate limiting and network errors.
-        """
-        wait_time = 0
-        attempts = 0
-        while attempts < max_attempts:
-            try:
-                response = self.request(method="GET", url=url)
-
-                # If successful, return the text content immediately
-                if response.status_code == 200:
-                    return GetWithRetryData(
-                        content=response.content,
-                        success=True,
-                        status_code=200,
-                        attempts=attempts,
-                    )
-
-                # If 404, return None
-                elif response.status_code == 404:
-                    return GetWithRetryData(
-                        content=None,
-                        success=False,
-                        status_code=404,
-                        attempts=attempts,
-                        msg="Not found",
-                    )
-
-                # Handle Rate Limiting (Error 429)
-                elif response.status_code == 429:
-                    retry_after = response.headers.get("Retry-After")
-                    try:
-                        wait_time = int(retry_after) if retry_after else 5
-                    except ValueError:
-                        wait_time = 5
-
-                    logger.error(
-                        f"Hit 429 (Rate Limit). Attempt {attempts + 1}/{max_attempts}. Waiting {wait_time}s..."
-                    )
-
-                    if wait_time > 10:
-                        logger.error(f"wait time {wait_time} > 10")
-                        return GetWithRetryData(
-                            content=None,
-                            success=False,
-                            status_code=429,
-                            wait_time=wait_time,
-                            attempts=attempts,
-                            msg=f"Hit 429 (Rate Limit). wait time: {wait_time}s",
-                        )
-
-                    time.sleep(wait_time)
-
-                # Handle other HTTP errors (e.g., 500, 503)
-                else:
-                    response.raise_for_status()
-
-            except requests.RequestException as e:
-                # Handle network failures, timeouts, etc.
-                logger.error(f"Connection error on attempt {attempts + 1}/{max_attempts}: {e}. Retrying in 2s...")
-                time.sleep(2)
-
-            attempts += 1
-
-        # raise if all 5 attempts failed
-        return GetWithRetryData(
-            content=None,
-            success=False,
-            # status_code=429,
-            wait_time=wait_time,
-            attempts=attempts,
-        )
 
 
 __all__ = [

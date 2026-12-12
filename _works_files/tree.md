@@ -215,7 +215,7 @@ src/
 │   │   │   ├── views/
 │   │   │   │   ├── __init__.py
 │   │   │   │   ├── auth_route.py
-│   │   │   │   ├── main_route.py
+│   │   │   │   ├── main_view.py
 │   │   │   │   ├── mapping.py
 │   │   │   │   └── profile_view.py
 │   │   │   │
