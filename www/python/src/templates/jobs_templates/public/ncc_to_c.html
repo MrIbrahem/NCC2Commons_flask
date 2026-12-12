@@ -13,11 +13,11 @@
     </td>
 </tr>
 {% endif %}
-{% if result_data.main_title %}
+{% if result_data.args.file %}
 <tr>
-    <th>File:</th>
+    <th>One File Mode:</th>
     <td>
-        {{ commons_file_link(result_data.main_title) }}
+        {{ commons_file_link(result_data.args.file) }}
     </td>
 </tr>
 {% endif %}

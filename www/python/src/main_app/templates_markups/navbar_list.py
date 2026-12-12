@@ -21,7 +21,7 @@ main_nav_list = [
     NavLink(
         text="GitHub",
         icon="bi-github",
-        static_url="https://github.com/Mdwiki-TD/svg_translate_web",
+        static_url="https://github.com/MrIbrahem/NCC2Commons_flask",
         link_target="_blank",
         path="",
     ),

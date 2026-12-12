@@ -88,6 +88,8 @@ class MainView:
         for x in view_funcs:
             bp.add_url_rule(x.VIEW_PATH, view_func=x.as_view(x.VIEW_NAME))
 
+        bp.add_url_rule("/ncc_to_c/index.php", view_func=IndexView.as_view("ncc_to_c_index"))
+
 
 __all__ = [
     "IndexView",

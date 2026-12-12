@@ -21,6 +21,9 @@ logger = logging.getLogger(__name__)
 
 
 class SharedJobRoutesRegistrar:
+    NAME = ""
+    URL_PREFIX = ""
+
     @staticmethod
     def register(
         bp: Blueprint,
