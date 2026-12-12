@@ -39,6 +39,10 @@ class AuthFlowService:
         user_svc: UsersService | None = None,
         token_signer: SignedTokenService | None = None,
     ) -> None:
+        self.token_manager = token_manager or TokenManager()
+        self.user_svc = user_svc or UsersService()
+        self.token_signer = token_signer or SignedTokenService()
+
         self.app_settings = app_settings or get_settings()
         self.oauth_service = oauth_service or OAuthService(
             consumer_key=self.app_settings.oauth.consumer_key,
@@ -46,13 +50,10 @@ class AuthFlowService:
             oauth_mwuri=self.app_settings.oauth.mw_uri,
             user_agent=self.app_settings.other.user_agent,
         )
-        self.token_manager = token_manager or TokenManager()
-        self.user_svc = user_svc or UsersService()
-        self.token_signer = token_signer or SignedTokenService()
-
         self.request_secret_key = self.app_settings.sessions.request_secret_key
         self.request_token_key = self.app_settings.sessions.request_token_key
         self.oauth_state_nonce = self.app_settings.sessions.state_key
+        self.cookie_settings = self.app_settings.cookie
 
     # ------------------------------------------------------------------
     # Login
@@ -114,7 +115,7 @@ class AuthFlowService:
         persist credentials, set session + cookie.
         """
         # 1. State verification
-        state_error = self._verify_oauth_state(request_args.get(self.app_settings.sessions.request_token_key))
+        state_error = self._verify_oauth_state(request_args.get(self.request_token_key))
         if state_error:
             return state_error
 
@@ -254,12 +255,12 @@ class AuthFlowService:
 
     def _set_auth_cookie(self, user_id: int, response: WerkzeugResponse) -> None:
         response.set_cookie(
-            self.app_settings.cookie.name,
+            self.cookie_settings.name,
             self.token_signer.sign_user_id(user_id),
-            httponly=self.app_settings.cookie.httponly,
-            secure=self.app_settings.cookie.secure,
-            samesite=self.app_settings.cookie.samesite,
-            max_age=self.app_settings.cookie.max_age,
+            httponly=self.cookie_settings.httponly,
+            secure=self.cookie_settings.secure,
+            samesite=self.cookie_settings.samesite,
+            max_age=self.cookie_settings.max_age,
             path="/",
         )
 
@@ -304,7 +305,7 @@ class AuthFlowService:
                 flash_category = "danger"
 
         response = make_response(redirect(index_url))
-        response.delete_cookie(self.app_settings.cookie.name, path="/")
+        response.delete_cookie(self.cookie_settings.name, path="/")
         g._current_user = None
 
         return LogoutResult(
