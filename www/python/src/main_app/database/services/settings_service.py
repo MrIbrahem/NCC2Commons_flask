@@ -9,7 +9,6 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from ..db_base import db
 from ..models import SettingRecord
 from .crud_service import CRUDService
 
@@ -20,7 +19,7 @@ class SettingsService(CRUDService[SettingRecord]):
     model = SettingRecord
 
     def __init__(self, session: Session | None = None) -> None:
-        super().__init__(session=session or db.session)
+        super().__init__(session=session or db_session)
 
     @staticmethod
     def serialize_value(value: Any, value_type: str) -> str | None:

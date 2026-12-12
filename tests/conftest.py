@@ -141,7 +141,7 @@ def setup_db(mock_app: Flask):
     Initialize an in-memory SQLite database for tests using Flask-SQLAlchemy.
 
     Creates all real tables (skipping views) and creates views manually.
-    The Flask-SQLAlchemy session (db.session) is used throughout tests.
+    The Flask-SQLAlchemy session (db_session) is used throughout tests.
     """
     from src.main_app.database import DatabaseBuilder
 

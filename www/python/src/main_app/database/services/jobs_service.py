@@ -70,7 +70,7 @@ class JobsService(CRUDService[JobRecord]):
     STALE_SLOT_GRACE_SECONDS = 300
 
     def __init__(self, session: Session | None = None) -> None:
-        super().__init__(session=session or db.session)
+        super().__init__(session=session or db_session)
 
     def is_job_cancelled_old(self, job_id: int) -> bool:
         """

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+
 from cryptography.fernet import Fernet, InvalidToken
 
 from ..config import Settings, get_settings

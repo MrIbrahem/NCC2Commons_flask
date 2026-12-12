@@ -10,7 +10,6 @@ from datetime import datetime
 from sqlalchemy import exists
 from sqlalchemy.orm import Session, contains_eager, joinedload
 
-from ..db_base import db
 from ..models import AdminUserRecord, UserRecord, UserTokenRecord
 from .crud_service import CRUDService
 from .utils import retry_on_db_disconnect
@@ -24,7 +23,7 @@ class UserTokenService(CRUDService[UserTokenRecord]):
     model = UserTokenRecord
 
     def __init__(self, session: Session | None = None) -> None:
-        super().__init__(session=session or db.session)
+        super().__init__(session=session or db_session)
 
     @retry_on_db_disconnect()
     def get_authenticated_user_context(self, user_id: int) -> tuple[UserTokenRecord | None, bool]:

@@ -11,7 +11,6 @@ import logging
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from ..db_base import db
 from ..exceptions import DuplicateRecordError, UserNotFoundError
 from ..models import AdminUserRecord
 from .crud_service import CRUDService
@@ -28,7 +27,7 @@ class AdminService(CRUDService[AdminUserRecord]):
     model = AdminUserRecord
 
     def __init__(self, session: Session | None = None) -> None:
-        super().__init__(session=session or db.session)
+        super().__init__(session=session or db_session)
 
     def is_active_admin(self, username: str) -> bool:
         """Check whether a single username is an active admin."""
