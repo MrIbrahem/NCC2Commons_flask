@@ -3,44 +3,6 @@ src/
 │
 ├── main_app/
 │   │
-│   ├── api_services/
-│   │   │
-│   │   ├── clients/
-│   │   │   │
-│   │   │   ├── toolforge/
-│   │   │   │   ├── __init__.py
-│   │   │   │   ├── toolforge_api_jobs_types.py
-│   │   │   │   ├── toolforge_api_service.py
-│   │   │   │   ├── toolforge_api_types.py
-│   │   │   │   ├── toolforge_jobs_api_service.py
-│   │   │   │   └── toolforge_jobs_api_service_tests.py
-│   │   │   │
-│   │   │   ├── __init__.py
-│   │   │   ├── category_members_api.py
-│   │   │   ├── commons_client.py
-│   │   │   ├── http_client.py
-│   │   │   ├── http_client_helper.py
-│   │   │   └── objects.py
-│   │   │
-│   │   ├── files_service/
-│   │   │   ├── __init__.py
-│   │   │   ├── exceptions.py
-│   │   │   ├── objects.py
-│   │   │   ├── save_file.py
-│   │   │   ├── service.py
-│   │   │   └── uploader.py
-│   │   │
-│   │   ├── mwclient_page/
-│   │   │   ├── __init__.py
-│   │   │   ├── mwclient_error.py
-│   │   │   └── mwclient_wraper.py
-│   │   │
-│   │   ├── wiki_clients/
-│   │   │   ├── __init__.py
-│   │   │   └── wikisite_client.py
-│   │   │
-│   │   └── __init__.py
-│   │
 │   ├── app_services/
 │   │   │
 │   │   ├── toolforge_views_service/
@@ -59,6 +21,48 @@ src/
 │   │
 │   ├── cli/
 │   │   └── __init__.py
+│   │
+│   ├── clients/
+│   │   │
+│   │   ├── api_services/
+│   │   │   │
+│   │   │   ├── files_service/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── exceptions.py
+│   │   │   │   ├── objects.py
+│   │   │   │   ├── save_file.py
+│   │   │   │   ├── service.py
+│   │   │   │   └── uploader.py
+│   │   │   │
+│   │   │   ├── mwclient_page/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── mwclient_error.py
+│   │   │   │   └── mwclient_wraper.py
+│   │   │   │
+│   │   │   ├── wiki_clients/
+│   │   │   │   ├── __init__.py
+│   │   │   │   └── wikisite_client.py
+│   │   │   │
+│   │   │   └── __init__.py
+│   │   │
+│   │   ├── http_client/
+│   │   │   ├── __init__.py
+│   │   │   ├── http_client.py
+│   │   │   ├── http_client_helper.py
+│   │   │   └── objects.py
+│   │   │
+│   │   ├── toolforge/
+│   │   │   ├── __init__.py
+│   │   │   ├── toolforge_api_jobs_types.py
+│   │   │   ├── toolforge_api_service.py
+│   │   │   ├── toolforge_api_types.py
+│   │   │   ├── toolforge_jobs_api_service.py
+│   │   │   └── toolforge_jobs_api_service_tests.py
+│   │   │
+│   │   ├── __init__.py
+│   │   ├── category_members_api.py
+│   │   ├── commons_client.py
+│   │   └── ncc_files.py
 │   │
 │   ├── config/
 │   │   ├── __init__.py
@@ -169,6 +173,8 @@ src/
 │   │   │   │
 │   │   │   ├── ncc_to_c/
 │   │   │   │   ├── __init__.py
+│   │   │   │   ├── files_processor.py
+│   │   │   │   ├── form_handler.py
 │   │   │   │   ├── objects.py
 │   │   │   │   └── worker.py
 │   │   │   │
@@ -187,6 +193,7 @@ src/
 │   │   │   └── wtp_temps.py
 │   │   │
 │   │   ├── __init__.py
+│   │   ├── ncc_files_parser.py
 │   │   ├── shared_wtp.py
 │   │   └── template_editor.py
 │   │
@@ -217,6 +224,7 @@ src/
 │   │   │   │   ├── auth_route.py
 │   │   │   │   ├── main_view.py
 │   │   │   │   ├── mapping.py
+│   │   │   │   ├── ncc_loader.py
 │   │   │   │   └── profile_view.py
 │   │   │   │
 │   │   │   ├── __init__.py
@@ -244,7 +252,6 @@ src/
 │   │   │   └── sidebar.py
 │   │   │
 │   │   ├── __init__.py
-│   │   ├── navbar.py
 │   │   └── navbar_list.py
 │   │
 │   ├── __init__.py
@@ -276,9 +283,8 @@ src/
 ├── templates/
 │   │
 │   ├── _macros/
-│   │   ├── _jobs_macros/temp.html
-│   │   ├── compare_forms.html
-│   │   └── forms.html
+│   │   ├── forms.html
+│   │   └── temp.html
 │   │
 │   ├── admin/
 │   │   ├── base.html
@@ -296,17 +302,12 @@ src/
 │   │   │   └── quotas.html
 │   │   │
 │   │   ├── _sidebar.html
-│   │   ├── admin.html
 │   │   ├── admins.html
 │   │   ├── base1.html
-│   │   ├── coordinators.html
 │   │   ├── errors.html
 │   │   ├── index.html
 │   │   ├── popup_action.html
 │   │   ├── settings.html
-│   │   ├── template_edit.html
-│   │   ├── templates.html
-│   │   ├── templates_need_update.html
 │   │   └── users.html
 │   │
 │   ├── jobs_templates/
@@ -322,24 +323,23 @@ src/
 │   │   │
 │   │   ├── admin_templates/
 │   │   │   │
-│   │   │   ├── admin_job_sample/
-│   │   │   │   ├── details.html
-│   │   │   │   └── list.html
-│   │   │   │
-│   │   │   ├── base_details.html
-│   │   │   └── base_list.html
-│   │   │
-│   │   ├── public/
-│   │   │   │
-│   │   │   └── ncc_to_c/
+│   │   │   └── admin_job_sample/
 │   │   │       ├── details.html
 │   │   │       └── list.html
 │   │   │
+│   │   ├── public/
+│   │   │   │
+│   │   │   ├── ncc_to_c/
+│   │   │   │   ├── files_loader.html
+│   │   │   │   ├── list.html
+│   │   │   │   └── macros.html
+│   │   │   │
+│   │   │   └── ncc_to_c.html
+│   │   │
 │   │   ├── _list_table.html
 │   │   ├── base_details.html
-│   │   ├── base_list.html
+│   │   └── base_list.html
 │   │
-│   ├── _macros/temp.html
 │   ├── _navbar.html
 │   ├── base.html
 │   ├── error.html
