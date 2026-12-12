@@ -62,8 +62,17 @@ class ImportNCCommonsFilesWorker(BaseObjectsJobWorker[NCCommonsFilesObject]):
 
     def _stage_load_files(self, stage: StageDetail) -> bool:
         stage.status = "running"
-        # ----------------------------------------------
 
+        # One File mode
+        file = self.args.get("file", "")
+        if file:
+            files = [file]
+            self.result.files = files
+            stage.status = "completed"
+            stage.message = f"Found {len(files)} files"
+            return True
+
+        # ----------------------------------------------
         review_files = self.args.get("review_files", "0").strip()
         files = self.args.get("files", [])
 

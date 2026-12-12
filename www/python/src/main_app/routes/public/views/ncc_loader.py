@@ -21,6 +21,8 @@ logger = logging.getLogger(__name__)
 
 class Ncc2cLoaderView(MethodView):
     template = "jobs_templates/public/ncc_to_c/files_loader.html"
+    VIEW_NAME = "index"
+    VIEW_PATH = "/"
 
     def get(self) -> str:
         title = request.args.get("title", "").strip()
@@ -54,13 +56,33 @@ class Ncc2cLoaderView(MethodView):
         )
 
 
+class Ncc2cOneFileLoaderView(MethodView):
+    template = "one_file_load.html"
+    VIEW_NAME = "by_file"
+    VIEW_PATH = "/by_file/<path:filename>"
+
+    def get(self, filename: str) -> str:
+        return render_template(
+            self.template,
+            filename=filename,
+        )
+
+
 class NccLoaderView:
     """Registrar for ncc loader views."""
+
+    NAME = "nccloader"
+    URL_PREFIX = "/ncc_loader"
 
     @staticmethod
     def register(bp: Blueprint) -> None:
         """Register main URL rules on the provided blueprint."""
-        bp.add_url_rule("/", view_func=Ncc2cLoaderView.as_view("index"))
+        view_funcs = [
+            Ncc2cLoaderView,
+            Ncc2cOneFileLoaderView,
+        ]
+        for x in view_funcs:
+            bp.add_url_rule(x.VIEW_PATH, view_func=x.as_view(x.VIEW_NAME))
 
 
 __all__ = [
