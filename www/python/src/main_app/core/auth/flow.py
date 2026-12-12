@@ -232,14 +232,17 @@ class AuthFlowService:
         expected_state = session.pop(self.oauth_state_nonce, None)
         if not expected_state:
             logger.warning("OAuth callback failed: missing expected state token in session")
+            return CallbackResult(
+                success=False,
+                error_message="Missing expected OAuth state token",
+                flash_category="danger",
+            )
 
         if not returned_state:
             logger.warning("OAuth callback failed: missing returned state")
-
-        if not expected_state or not returned_state:
             return CallbackResult(
                 success=False,
-                error_message="Invalid OAuth state",
+                error_message="Missing returned OAuth state token",
                 flash_category="danger",
             )
 
