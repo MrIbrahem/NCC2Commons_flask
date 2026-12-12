@@ -6,6 +6,7 @@ import time
 
 from sqlalchemy.exc import OperationalError
 
+from ...db_base import db_session
 
 logger = logging.getLogger(__name__)
 

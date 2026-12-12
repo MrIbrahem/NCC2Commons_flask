@@ -9,11 +9,11 @@ from __future__ import annotations
 import logging
 
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
 
+from ..db_base import db_session
 from ..exceptions import DuplicateRecordError, UserNotFoundError
 from ..models import AdminUserRecord
-from .crud_service import CRUDService
+from .crud_service import SESSION_VAR, CRUDService
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +26,7 @@ class AdminService(CRUDService[AdminUserRecord]):
 
     model = AdminUserRecord
 
-    def __init__(self, session: Session | None = None) -> None:
+    def __init__(self, session: SESSION_VAR | None = None) -> None:
         super().__init__(session=session or db_session)
 
     def is_active_admin(self, username: str) -> bool:

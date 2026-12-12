@@ -8,10 +8,11 @@ import logging
 from datetime import datetime
 
 from sqlalchemy import exists
-from sqlalchemy.orm import Session, contains_eager, joinedload
+from sqlalchemy.orm import contains_eager, joinedload
 
+from ..db_base import db_session
 from ..models import AdminUserRecord, UserRecord, UserTokenRecord
-from .crud_service import CRUDService
+from .crud_service import SESSION_VAR, CRUDService
 from .utils import retry_on_db_disconnect
 
 logger = logging.getLogger(__name__)
@@ -22,7 +23,7 @@ class UserTokenService(CRUDService[UserTokenRecord]):
 
     model = UserTokenRecord
 
-    def __init__(self, session: Session | None = None) -> None:
+    def __init__(self, session: SESSION_VAR | None = None) -> None:
         super().__init__(session=session or db_session)
 
     @retry_on_db_disconnect()
