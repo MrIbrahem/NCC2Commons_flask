@@ -44,10 +44,12 @@ if sys:
     os.environ.setdefault("FLASK_SECRET_KEY", secrets.token_hex(16))
     os.environ.setdefault("FLASK_ENV", "testing")
     os.environ.setdefault("APP_ENV", "testing")
-    os.environ.setdefault("OAUTH_MWURI", "https://test.example.com")
     os.environ.setdefault("OAUTH_ENCRYPTION_KEY", Fernet.generate_key().decode("utf-8"))
     os.environ.setdefault("OAUTH_CONSUMER_KEY", "test-consumer-key")
     os.environ.setdefault("OAUTH_CONSUMER_SECRET", "test-consumer-secret")
+
+    os.environ.setdefault("OAUTH_MWURI", "https://example.org/w/index.php")
+    os.environ.setdefault("WIKI_DOMAIN", "test.wikipedia.org")
 
     # Get the project root directory (parent of pytests folder)
     project_root = Path(__file__).parent.parent
