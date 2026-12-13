@@ -8,8 +8,8 @@ import logging
 from pathlib import Path
 
 from ....clients.ncc_files import NccApiService
-from ....jobs.base_worker import BaseObjectsJobWorker
-from ....jobs.objects import JobsRunner
+from ....database import SESSION_VAR
+from ....jobs import BaseObjectsJobWorker, JobsRunner
 from .files_processor import NccFilesProcessor
 from .objects import (
     FilesProcessedItem,
@@ -30,12 +30,13 @@ class ImportNCCommonsFilesWorker(BaseObjectsJobWorker[NCCommonsFilesObject]):
     def __init__(
         self,
         data: JobsRunner,
+        session: SESSION_VAR | None = None,
         *,
         output_dir: Path | None = None,
         ncc_files_service: NccFilesProcessor | None = None,
         ncc_api_service: NccApiService | None = None,
     ) -> None:
-        super().__init__(data)
+        super().__init__(data, session=session)
 
         self.output_dir = output_dir or self.app_settings.paths.flask_data_dir / "download_files"
 
