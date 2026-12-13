@@ -19,10 +19,10 @@ from .views import (
 )
 
 PUBLIC_ROUTE_MODULES: list[RouteModule] = [
-    RouteModule(route_cls=MainView, name=MainView.NAME, url_prefix=MainView.URL_PREFIX),
-    RouteModule(route_cls=AuthView, name=AuthView.NAME, url_prefix=AuthView.URL_PREFIX),  # "/auth"
-    RouteModule(route_cls=ProfileView, name=ProfileView.NAME, url_prefix=ProfileView.URL_PREFIX),
-    RouteModule(route_cls=NccLoaderView, name=NccLoaderView.NAME, url_prefix=NccLoaderView.URL_PREFIX),
+    RouteModule.from_class(MainView),
+    RouteModule.from_class(AuthView),  # "/auth"
+    RouteModule.from_class(ProfileView),
+    RouteModule.from_class(NccLoaderView),
     RouteModule(
         route_cls=SharedJobRoutesRegistrar,
         name="public_jobs",

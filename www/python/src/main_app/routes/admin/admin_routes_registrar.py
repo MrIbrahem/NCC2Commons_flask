@@ -35,7 +35,7 @@ ADMIN_ROUTE_MODULES: list[RouteModule] = [
             "bp_name": "admin_panel.jobs",
         },
     ),
-    RouteModule(route_cls=CheckErrorsView, name="errors", url_prefix="/errors"),
+    RouteModule.from_class(CheckErrorsView),
     RouteModule(route_cls=ToolforgeJobsView, name="tfj", url_prefix="/tfj"),
 ]
 
