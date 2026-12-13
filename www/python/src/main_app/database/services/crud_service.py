@@ -179,6 +179,7 @@ class CRUDService[ModelT]:
             self.update(record, **data)
             return record
         except Exception as exc:
+            self.session.rollback()
             logger.error("Error updating %s id=%s: %s", self.model_name, pk, exc)
             raise
 
@@ -424,7 +425,7 @@ class CRUDService[ModelT]:
             return f"CAST(strftime('%Y', {column}) AS INTEGER)"
         return f"YEAR({column})"
 
-    def _release_db_connection(self) -> None:
+    def release_db_connection(self) -> None:
         """End the read transaction left open by the initial loads.
 
         The loads above leave the session in a transaction that keeps its connection
