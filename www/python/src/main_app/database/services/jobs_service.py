@@ -277,7 +277,7 @@ class JobsDbService(CRUDService[JobRecord]):
         job_type: str,
         remove_session: bool = True,
     ) -> JobRecord:
-        @retry_on_db_disconnect(remove_session=remove_session)
+        @retry_on_db_disconnect(session=self.session, remove_session=remove_session)
         def with_retry() -> JobRecord:
             job = self.get_job(job_id, job_type)
             return self._update_job_status(job, status, result_file)
