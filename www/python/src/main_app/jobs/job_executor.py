@@ -13,13 +13,11 @@ otherwise the circular import between the backends and the starter comes back.
 
 from __future__ import annotations
 
-import json
 import logging
 import signal
 import threading
 from typing import Any
 
-from ..database.models import JobRecord
 from ..database.services import JobsDbService
 from .job_user import build_job_user
 from .objects import JobData, JobsRunner
@@ -87,7 +85,7 @@ class JobExecutor:
         if install_signal_handlers:
             signal.signal(signal.SIGTERM, lambda *_: cancel_event.set())
 
-        runner_data = runner_data = JobsRunner.from_job_data(
+        runner_data = JobsRunner.from_job_data(
             job,
             job_data,
             user,

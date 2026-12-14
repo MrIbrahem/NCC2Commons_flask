@@ -155,7 +155,7 @@ def setup_db(mock_app: Flask):
 
         yield
 
-        _db.session.remove()
+        db_session.remove()
 
         # Drop views first (SQLite requires DROP VIEW, not DROP TABLE)
         with _db.engine.connect() as conn:
