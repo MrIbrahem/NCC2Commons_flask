@@ -6,16 +6,16 @@ import logging
 from typing import Any
 
 from flask import (
-    Blueprint,
     flash,
     render_template,
     url_for,
 )
-from flask.views import MethodView
 
+from ...database import db_session
 from ...database.services import JobsDbService
 from ...decorators import admin_required
 from ...jobs_workers.workers_lists import jobs_data_admins
+from ..base import BaseMethodView, BaseViewsRegistrar
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +26,7 @@ def _get_display_name(job_type: str) -> str:
     return job_data.job_name if job_data else job_type
 
 
-class AdminDashboardView(MethodView):
+class AdminDashboardView(BaseMethodView):
     """View rendering the main admin dashboard."""
 
     decorators = [admin_required]
@@ -36,7 +36,7 @@ class AdminDashboardView(MethodView):
     def get(self) -> str:
         """List the most recent jobs with display names and detail URLs."""
         try:
-            jobs = JobsDbService().list_jobs(limit=100)
+            jobs = JobsDbService(session=db_session).list_jobs(limit=100)
         except Exception as e:
             logger.error("Failed to list jobs: %s", str(e))
             flash("Failed to list jobs", "error")
@@ -68,17 +68,15 @@ class AdminDashboardView(MethodView):
         )
 
 
-class AdminPanel:
+class AdminPanel(BaseViewsRegistrar):
     """Admin Panel routes registrar using class-based views."""
 
-    @classmethod
-    def register(cls, bp: Blueprint) -> None:
-        """Register the dashboard view and the sidebar context processor."""
-        view_funcs = [
-            AdminDashboardView,
-        ]
-        for x in view_funcs:
-            bp.add_url_rule(x.VIEW_PATH, view_func=x.as_view(x.VIEW_NAME))
+    NAME = "admin_panel"
+    URL_PREFIX = "/admin_panel"
+
+    view_funcs = [
+        AdminDashboardView,
+    ]
 
 
 __all__ = [
