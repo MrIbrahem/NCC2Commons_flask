@@ -6,9 +6,9 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Iterable, Sequence
+from datetime import UTC, datetime
 from typing import Any, TypeVar
 
-from datetime import UTC, datetime
 from flask_sqlalchemy import session
 from sqlalchemy import Select, func, inspect, select, update
 from sqlalchemy.exc import DBAPIError, IntegrityError
