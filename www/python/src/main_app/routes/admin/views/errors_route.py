@@ -15,7 +15,7 @@ from flask import Blueprint, flash, render_template, request
 from flask.views import MethodView
 from markupsafe import Markup, escape
 
-from ....config import get_settings
+from ....config import Settings
 from ....decorators import admin_required
 
 logger = logging.getLogger(__name__)
@@ -44,7 +44,7 @@ class LogPage:
 
 def get_log_dir() -> Path:
     """Return configured log directory path."""
-    return Path(get_settings().paths.log_dir)
+    return Path(Settings.load().paths.log_dir)
 
 
 def _int_arg(name: str, default: int, minimum: int, maximum: int | None = None) -> int:
