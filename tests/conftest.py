@@ -39,7 +39,7 @@ if sys:
     sys.path.insert(0, str(_REPO / "www/python"))
 
     # ── Set ALL env vars before any src.* import ─────────────────────────────────
-    # config.py executes get_settings() at module level and raises RuntimeError
+    # config.py executes Settings.load() at module level and raises RuntimeError
     # if FLASK_SECRET_KEY is missing, so every env var must be set here first,
     # before any import that pulls in src.main_app.
     os.environ.setdefault("FLASK_SECRET_KEY", secrets.token_hex(16))
@@ -62,7 +62,7 @@ if sys:
     # Initialize environment variables and imports before tests run
     from src.bootstrap import EnvironmentInitializer
 
-    EnvironmentInitializer.setup()
+    EnvironmentInitializer.setup(load_env=False)
 
 
 # Import after environment setup
@@ -300,6 +300,7 @@ def mock_base_worker(monkeypatch: pytest.MonkeyPatch):
         "save_result": MagicMock(),
         "update_job_status": MagicMock(),
         "update_job_status_with_retry": MagicMock(),
+        "is_cancel_file_exist": MagicMock(return_value=False),
     }
     monkeypatch.setattr(
         "src.main_app.jobs.base_worker.WikiSiteClient.get_user_site",
@@ -313,5 +314,9 @@ def mock_base_worker(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(
         "src.main_app.jobs.base_worker.JobFilesService.save_result",
         mocks["save_result"],
+    )
+    monkeypatch.setattr(
+        "src.main_app.jobs.base_worker.JobFilesService.is_cancel_file_exist",
+        mocks["is_cancel_file_exist"],
     )
     return mocks

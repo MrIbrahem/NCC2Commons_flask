@@ -5,21 +5,20 @@ from __future__ import annotations
 import logging
 
 from flask import (
-    Blueprint,
     flash,
     redirect,
     render_template,
     request,
     url_for,
 )
-from flask.views import MethodView
 
 from ....clients import NccApiService
+from ...base import BaseMethodView, BaseViewsRegistrar
 
 logger = logging.getLogger(__name__)
 
 
-class Ncc2cLoaderView(MethodView):
+class Ncc2cLoaderView(BaseMethodView):
     template = "jobs_templates/public/ncc_to_c/files_loader.html"
     VIEW_NAME = "index"
     VIEW_PATH = "/"
@@ -56,7 +55,7 @@ class Ncc2cLoaderView(MethodView):
         )
 
 
-class Ncc2cOneFileLoaderView(MethodView):
+class Ncc2cOneFileLoaderView(BaseMethodView):
     template = "one_file_load.html"
     VIEW_NAME = "by_file"
     VIEW_PATH = "/by_file/<path:filename>"
@@ -68,21 +67,16 @@ class Ncc2cOneFileLoaderView(MethodView):
         )
 
 
-class NccLoaderView:
+class NccLoaderView(BaseViewsRegistrar):
     """Registrar for ncc loader views."""
 
     NAME = "nccloader"
     URL_PREFIX = "/ncc_loader"
 
-    @classmethod
-    def register(cls, bp: Blueprint) -> None:
-        """Register main URL rules on the provided blueprint."""
-        view_funcs = [
-            Ncc2cLoaderView,
-            Ncc2cOneFileLoaderView,
-        ]
-        for x in view_funcs:
-            bp.add_url_rule(x.VIEW_PATH, view_func=x.as_view(x.VIEW_NAME))
+    view_funcs = [
+        Ncc2cLoaderView,
+        Ncc2cOneFileLoaderView,
+    ]
 
 
 __all__ = [

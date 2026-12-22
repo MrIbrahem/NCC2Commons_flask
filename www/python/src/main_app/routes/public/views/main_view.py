@@ -10,13 +10,14 @@ from flask import (
     render_template,
     send_from_directory,
 )
-from flask.views import MethodView
 from flask.wrappers import Response
+
+from ...base import BaseMethodView, BaseViewsRegistrar
 
 logger = logging.getLogger(__name__)
 
 
-class IndexView(MethodView):
+class IndexView(BaseMethodView):
     """View to handle requests for the main application landing page."""
 
     VIEW_NAME = "index"
@@ -29,7 +30,7 @@ class IndexView(MethodView):
         )
 
 
-class FaviconView(MethodView):
+class FaviconView(BaseMethodView):
     """View to serve the application favicon."""
 
     VIEW_NAME = "favicon"
@@ -44,7 +45,7 @@ class FaviconView(MethodView):
         )
 
 
-class MainHealthView(MethodView):
+class MainHealthView(BaseMethodView):
     """Health check endpoint for load balancers and monitoring."""
 
     VIEW_NAME = "healthz"
@@ -55,7 +56,7 @@ class MainHealthView(MethodView):
         return {"status": "ok"}, 200
 
 
-class MainToolinfoView(MethodView):
+class MainToolinfoView(BaseMethodView):
     """Serve the Toolhub metadata file (toolinfo.json)."""
 
     VIEW_NAME = "toolinfo"
@@ -70,25 +71,24 @@ class MainToolinfoView(MethodView):
         )
 
 
-class MainView:
+class MainView(BaseViewsRegistrar):
     """Registrar for the main application views."""
 
     NAME = "main"
     URL_PREFIX = ""
 
+    view_funcs = [
+        IndexView,
+        FaviconView,
+        MainHealthView,
+        MainToolinfoView,
+    ]
+
     @classmethod
     def register(cls, bp: Blueprint) -> None:
         """Register main URL rules on the provided blueprint."""
-        view_funcs = [
-            IndexView,
-            FaviconView,
-            MainHealthView,
-            MainToolinfoView,
-        ]
-        for x in view_funcs:
-            bp.add_url_rule(x.VIEW_PATH, view_func=x.as_view(x.VIEW_NAME))
-
         bp.add_url_rule("/ncc_to_c/index.php", view_func=IndexView.as_view("ncc_to_c_index"))
+        super().register(bp)
 
 
 __all__ = [

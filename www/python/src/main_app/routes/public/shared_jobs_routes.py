@@ -17,12 +17,11 @@ from flask import (
     url_for,
 )
 from flask.typing import ResponseReturnValue
-from flask.views import MethodView
 from flask.wrappers import Response
 from flask_wtf import FlaskForm
 
 from ...app_services.toolforge_views_service.toolforge_jobs_mapping import DEFAULT_LOG_LINES, JobLogsPage
-from ...config import get_settings
+from ...config import Settings
 from ...core.auth.current_user_resolver import CurrentUserResolver
 from ...database import db_session
 from ...database.exceptions import DuplicateRecordError
@@ -34,6 +33,7 @@ from ...jobs.jobs_files_service import JobFilesService
 from ...jobs.jobs_lifetime.jobs_canceller import JobCanceller
 from ...jobs.jobs_lifetime.jobs_starter import JobStarter
 from ...jobs.objects import JobData
+from ..base import BaseMethodView
 from .datatable_ajax_helper import DataTableAjaxHelper
 from .routes_utils import RequestContextHelper
 
@@ -275,7 +275,7 @@ class SharedJobRoutes:
         )
 
 
-class BaseJobView(MethodView):
+class BaseJobView(BaseMethodView):
     """Base MethodView providing access to job data configuration and helper methods."""
 
     def __init__(
@@ -285,7 +285,7 @@ class BaseJobView(MethodView):
     ) -> None:
         self.jobs_data_infos = jobs_data_infos
         self.bp_name = bp_name
-        self.app_settings = get_settings()
+        self.app_settings = Settings.load()
         self.details_layout = "admins/base1.html" if self.bp_name == "admin_panel.jobs" else "base.html"
 
         if self.bp_name == "admin_panel.jobs":
@@ -325,12 +325,6 @@ class BaseJobView(MethodView):
             all_settings=all_settings,
             request_args=request.args,
         )
-
-    @staticmethod
-    def _flash_all(messages: list[tuple[str, str]]) -> None:
-        """Flash every message returned by the service."""
-        for text, category in messages:
-            flash(text, category)
 
 
 class JobsListView(BaseJobView):

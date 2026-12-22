@@ -16,19 +16,18 @@ import logging
 
 from flask import (
     Blueprint,
-    flash,
     redirect,
     request,
     session,
     url_for,
 )
-from flask.views import MethodView
 from flask_limiter.util import get_remote_address
 from werkzeug.wrappers import Response as WerkzeugResponse
 
-from ....config import get_settings
+from ....config import Settings
 from ....core.auth import AuthFlowService, CurrentUserResolver
 from ....core.rate_limit import callback_limit, login_limit
+from ...base import BaseMethodView, BaseViewsRegistrar
 
 logger = logging.getLogger(__name__)
 
@@ -37,10 +36,10 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------
 
 
-class AuthBase(MethodView):
+class AuthBase(BaseMethodView):
     def __init__(self) -> None:
         self.flow = AuthFlowService()
-        self.cookie_key = get_settings().cookie.name
+        self.cookie_key = Settings.load().cookie.name
 
 
 class LoginView(AuthBase):
@@ -54,15 +53,10 @@ class LoginView(AuthBase):
         logger.info("OAuth login initiated, client: %s", get_remote_address())
 
         result = self.flow.start_login()
+        self._flash_all(result.messages)
 
         if not result.success:
-            flash(result.error_message or "Login failed", result.flash_category)
-            return redirect(
-                url_for(
-                    "main.index",
-                    error=result.error_message or "Login failed",
-                )
-            )
+            return redirect(url_for("main.index"))
 
         return redirect(result.redirect_url)  # type: ignore[arg-type]
 
@@ -84,10 +78,9 @@ class OAuthCallbackView(AuthBase):
             post_login_redirect=post_login,
         )
 
+        self._flash_all(result.messages)
+
         if not result.success:
-            if result.error_message:
-                flash(result.error_message, result.flash_category)
-                return redirect(url_for("main.index", error=result.error_message))
             return redirect(url_for("main.index"))
 
         return result.response  # type: ignore[return-value]
@@ -119,27 +112,28 @@ class LogoutView(AuthBase):
             cookie_value=cookie_value,
             index_url=url_for("main.index"),
         )
-        flash(result.message, result.flash_category)
-        return result.response
+        self._flash_all(result.messages)
+
+        return result.response  # pyright: ignore[reportReturnType]
 
 
-class AuthView:
-    """Registrar for the auth views."""
+class AuthView(BaseViewsRegistrar):
+    """Registrar for the views."""
 
     NAME = "auth"
     URL_PREFIX = ""
+
+    view_funcs = [
+        LoginView,
+        OAuthCallbackView,
+        LogoutView,
+    ]
 
     @classmethod
     def register(cls, bp: Blueprint) -> None:
         # Automatically load the user before any route is processed.
         bp.before_app_request(CurrentUserResolver().set_logged_in_user)
-        view_funcs = [
-            LoginView,
-            OAuthCallbackView,
-            LogoutView,
-        ]
-        for x in view_funcs:
-            bp.add_url_rule(x.VIEW_PATH, view_func=x.as_view(x.VIEW_NAME))
+        super().register(bp)
 
 
 __all__ = [
