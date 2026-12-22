@@ -6,36 +6,9 @@ from typing import Any
 
 from flask import Flask
 
-from ...jobs_workers.workers_lists import jobs_data_public
 from ...templates_markups import NavigationBar
 from ...templates_markups.navbar_list import main_nav_list
-from ..base import RegistrarRouteModule
-from .shared_jobs_registrar import SharedJobRoutesRegistrar
-from .views import (
-    AuthView,
-    MainView,
-    NccLoaderView,
-    ProfileView,
-)
-
-
-class PublicJobsRoutesRegistrar(SharedJobRoutesRegistrar):
-    NAME = "public_jobs"
-    URL_PREFIX = "/jobs"
-
-    register_extra_kwargs = {
-        "jobs_data_infos": jobs_data_public,
-        "bp_name": "public_jobs",
-    }
-
-
-PUBLIC_ROUTE_MODULES: list[RegistrarRouteModule] = [
-    RegistrarRouteModule.from_class(MainView),
-    RegistrarRouteModule.from_class(AuthView),  # "/auth"
-    RegistrarRouteModule.from_class(ProfileView),
-    RegistrarRouteModule.from_class(NccLoaderView),
-    RegistrarRouteModule.from_class(PublicJobsRoutesRegistrar),
-]
+from .views import PUBLIC_ROUTE_MODULES
 
 
 class PublicRouteRegister:
