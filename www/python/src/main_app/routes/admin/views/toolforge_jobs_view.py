@@ -229,8 +229,9 @@ class ToolforgeJobsView(BaseViewsRegistrar):
     NAME = "tfj"
     URL_PREFIX = "/tfj"
 
-    @staticmethod
+    @classmethod
     def register(
+        cls,
         bp: Blueprint,
         service: JobsPageService | None = None,
         index_template: str | None = None,

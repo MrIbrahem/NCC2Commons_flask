@@ -9,7 +9,7 @@ from flask import Flask
 from ...jobs_workers.workers_lists import jobs_data_public
 from ...templates_markups import NavigationBar
 from ...templates_markups.navbar_list import main_nav_list
-from ..base import RouteModule
+from ..base import RegistrarRouteModule
 from .shared_jobs_registrar import SharedJobRoutesRegistrar
 from .views import (
     AuthView,
@@ -18,20 +18,23 @@ from .views import (
     ProfileView,
 )
 
-PUBLIC_ROUTE_MODULES: list[RouteModule] = [
-    RouteModule.from_class(MainView),
-    RouteModule.from_class(AuthView),  # "/auth"
-    RouteModule.from_class(ProfileView),
-    RouteModule.from_class(NccLoaderView),
-    RouteModule(
-        route_cls=SharedJobRoutesRegistrar,
-        name="public_jobs",
-        url_prefix="/jobs",
-        extra_kwargs={
-            "jobs_data_infos": jobs_data_public,
-            "bp_name": "public_jobs",
-        },
-    ),
+
+class PublicJobsRoutesRegistrar(SharedJobRoutesRegistrar):
+    NAME = "public_jobs"
+    URL_PREFIX = "/jobs"
+
+    register_extra_kwargs = {
+        "jobs_data_infos": jobs_data_public,
+        "bp_name": "public_jobs",
+    }
+
+
+PUBLIC_ROUTE_MODULES: list[RegistrarRouteModule] = [
+    RegistrarRouteModule.from_class(MainView),
+    RegistrarRouteModule.from_class(AuthView),  # "/auth"
+    RegistrarRouteModule.from_class(ProfileView),
+    RegistrarRouteModule.from_class(NccLoaderView),
+    RegistrarRouteModule.from_class(PublicJobsRoutesRegistrar),
 ]
 
 
