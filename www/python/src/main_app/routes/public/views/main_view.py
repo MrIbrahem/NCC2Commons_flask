@@ -12,7 +12,7 @@ from flask import (
 )
 from flask.wrappers import Response
 
-from ...base import BaseMethodView, BaseViewsRegistrar
+from ...base import BaseMethodView, BaseViewsRegistrar, RouteResponse
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +23,7 @@ class IndexView(BaseMethodView):
     VIEW_NAME = "index"
     VIEW_PATH = "/"
 
-    def get(self) -> str:
+    def get(self) -> RouteResponse:
         """Serve the landing page."""
         return render_template(
             "index.html",

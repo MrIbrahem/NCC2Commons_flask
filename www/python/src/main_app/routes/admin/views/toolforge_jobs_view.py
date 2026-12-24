@@ -20,7 +20,7 @@ from ....app_services.toolforge_views_service import (
 )
 from ....app_services.toolforge_views_service.job.job_form import JobForm
 from ....decorators import admin_required
-from ...base import BaseMethodView, BaseViewsRegistrar
+from ...base import BaseMethodView, BaseViewsRegistrar, RouteResponse
 
 logger = logging.getLogger(__name__)
 
@@ -95,7 +95,7 @@ class JobsView(BaseJobsView):
     VIEW_NAME = "jobs"
     VIEW_PATH = "/"
 
-    def get(self) -> str:
+    def get(self) -> RouteResponse:
         """Render the jobs table with a status summary."""
         page: JobsPage = self.service.build_jobs_page()
         self._flash_all(page.messages)
@@ -168,7 +168,7 @@ class ImagesView(BaseJobsView):
     VIEW_NAME = "images"
     VIEW_PATH = "/images"
 
-    def get(self) -> str:
+    def get(self) -> RouteResponse:
         page = self.service.build_images_page()
         self._flash_all(page.messages)
         return render_template("admins/toolforge_jobs/images.html", page=page)
@@ -180,7 +180,7 @@ class QuotasView(BaseJobsView):
     VIEW_NAME = "quotas"
     VIEW_PATH = "/quotas"
 
-    def get(self) -> str:
+    def get(self) -> RouteResponse:
         page = self.service.build_quotas_page()
         self._flash_all(page.messages)
         return render_template("admins/toolforge_jobs/quotas.html", page=page)

@@ -18,7 +18,7 @@ from ....database import db_session
 from ....database.exceptions import RecordNotFoundError
 from ....database.services import UsersDbService
 from ....decorators import admin_required
-from ...base import BaseMethodView, BaseViewsRegistrar
+from ...base import BaseMethodView, BaseViewsRegistrar, RouteResponse
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +35,7 @@ class UsersDashboardView(HelperView):
     VIEW_NAME = "dashboard"
     VIEW_PATH = "/"
 
-    def get(self) -> str:
+    def get(self) -> RouteResponse:
         """List every user along with their permission flags."""
         try:
             users = self.user_service.list_users()

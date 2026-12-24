@@ -13,7 +13,7 @@ from flask import (
 )
 
 from ....clients import NccApiService
-from ...base import BaseMethodView, BaseViewsRegistrar
+from ...base import BaseMethodView, BaseViewsRegistrar, RouteResponse
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +23,7 @@ class Ncc2cLoaderView(BaseMethodView):
     VIEW_NAME = "index"
     VIEW_PATH = "/"
 
-    def get(self) -> str:
+    def get(self) -> RouteResponse:
         title = request.args.get("title", "").strip()
         files = NccApiService().load_files(title)
 
