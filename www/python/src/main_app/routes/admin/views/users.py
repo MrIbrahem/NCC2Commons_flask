@@ -12,7 +12,6 @@ from flask import (
     request,
     url_for,
 )
-from flask.typing import ResponseReturnValue
 
 from ....database import db_session
 from ....database.exceptions import RecordNotFoundError
@@ -60,7 +59,7 @@ class UpdateCanRunJobsView(HelperView):
     VIEW_NAME = "update_can_run_jobs"
     VIEW_PATH = "/<int:user_id>/can_run_jobs"
 
-    def post(self, user_id: int) -> ResponseReturnValue:
+    def post(self, user_id: int) -> RouteResponse:
         """Toggle the can_run_jobs column for a user."""
         desired = 1 if request.form.get("can_run_jobs", "0") == "1" else 0
         try:
@@ -85,7 +84,7 @@ class UpdateCanRunBgJobsView(HelperView):
     VIEW_NAME = "update_can_run_bg_jobs"
     VIEW_PATH = "/<int:user_id>/can_run_bg_jobs"
 
-    def post(self, user_id: int) -> ResponseReturnValue:
+    def post(self, user_id: int) -> RouteResponse:
         """Toggle the can_run_bg_jobs column for a user."""
         desired = 1 if request.form.get("can_run_bg_jobs", "0") == "1" else 0
 

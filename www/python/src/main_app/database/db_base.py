@@ -15,7 +15,6 @@ from .base import BaseModel
 
 logger = logging.getLogger(__name__)
 
-
 # expire_on_commit=False preserves current behavior where objects
 # remain accessible after commit without triggering new queries.
 # (The existing engine.py uses sessionmaker(expire_on_commit=False))

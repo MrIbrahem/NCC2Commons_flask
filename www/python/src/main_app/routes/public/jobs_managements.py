@@ -59,8 +59,10 @@ class JobsManagements:
         """Check if the current user can manage (cancel/delete) a job."""
         if not user:
             return False
+
         if getattr(user, "is_active_admin", False):
             return True
+
         if job_username and job_username == user.username:
             return True
         return False
